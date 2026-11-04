@@ -43,6 +43,11 @@ const expense = {
 };
 
 describe("edición de gastos", () => {
+  it("conserva la cuenta y categoría del movimiento al editar aunque existan otras predeterminadas", () => {
+    render(<ExpenseEditForm expense={{ ...expense, category: { id: "health", name: "Salud" } }} accounts={[...accounts, { ...accounts[0], id: "itau", name: "Itaú pesos" }]} categories={categories} />);
+    expect((screen.getByLabelText("Cuenta de origen") as HTMLSelectElement).value).toBe("account-uyu");
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("health");
+  });
   it("conserva una categoría archivada confirmada pero bloquea otra que se archive mientras se edita", async () => {
     const user = userEvent.setup();
     const originalArchived = [{ ...categories[0], archivedAt: new Date() }, categories[1]];

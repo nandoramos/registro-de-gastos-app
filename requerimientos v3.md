@@ -38,6 +38,12 @@ Todos los ejemplos usan importes sintéticos en UYU. Se mantienen las reglas mon
 13. Cargar importe sin descuento `1.100,00` y descuento `81,15` sin signo completa el importe final con `1.018,85` al salir del segundo campo y envía el descuento como `−81,15`. Se verifica cualquiera de los dos órdenes de ingreso para cada pareja de campos.
 14. El campo calculado se actualiza al salir de un dato de origen modificado, hasta que el usuario decida editarlo manualmente. Los tres valores manuales incoherentes siguen impidiendo guardar.
 
+## Preferencias de carga manual confirmadas
+
+El alta de gastos preselecciona la cuenta activa «Itaú pesos» en UYU y la categoría activa «Alimentación» (identidad estable `food`). Se admite que el nombre de la cuenta difiera en mayúsculas, tildes o espacios exteriores cuando identifica una única candidata. Si la preferencia no está disponible, no se elige otra cuenta o categoría arbitrariamente.
+
+La categoría predeterminada se selecciona también cuando termina de cargar la lista, sin perder los datos ingresados ni reemplazar una elección manual. El usuario puede cambiar ambos valores y, después de registrar un gasto, el alta vuelve a las preferencias para la próxima carga. La edición conserva la cuenta y categoría propias del movimiento.
+
 ## Cierre
 
 El usuario confirmó el entendimiento compartido y autorizó la implementación con TDD. El usuario autorizó posteriormente aplicar la migración y publicar el cambio.
@@ -64,3 +70,5 @@ Al preparar la publicación se verificó que la migración de fotos mensuales `0
 Preparación de publicación: copia aislada con 306 pruebas satisfactorias en 57 archivos, typecheck y lint completos. Las dos pruebas del trabajo separado de fotos se verificaron en el árbol local. La migración de descuentos también se ensayó en una rama temporal de producción, comprobando integridad de los importes originales, igualdad monetaria y descuento cero en los gastos anteriores.
 
 Verificación del ajuste de autocompletado al perder el foco: 317 pruebas en 57 archivos, 14 recorridos de navegador en escritorio y móvil, typecheck y lint completos satisfactorios. El ajuste se limita al formulario; no requiere modificar el esquema ni aplicar otra migración.
+
+Verificación de las preferencias de carga manual: 325 pruebas en 57 archivos, typecheck y lint completos satisfactorios. Los valores iniciales y su restablecimiento tras registrar se verificaron en escritorio y móvil, junto con las 14 regresiones del desglose de descuentos.

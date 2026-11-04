@@ -95,9 +95,11 @@ export function useExpenseFields(
   const [accountId, setAccountId] = useState(
     initial.accountId ?? preferredAccountId(accounts, "Itaú pesos", "UYU"),
   );
-  const [categoryId, setCategoryId] = useState(
-    initial.categoryId ?? "",
-  );
+  // Keep the default derived while categories load; an explicit choice wins.
+  const defaultCategoryId = categories.find(category => category.systemKey === "food" && !category.archivedAt)?.id ?? "";
+  const [categoryChoice, setCategoryChoice] = useState(initial.categoryId);
+  const categoryId = categoryChoice ?? defaultCategoryId;
+  const setCategoryId: Dispatch<SetStateAction<string>> = value => setCategoryChoice(previous => typeof value === "function" ? value(previous ?? defaultCategoryId) : value);
   const [amount, setAmount] = useState(initial.amount ?? "");
   const [amountBeforeDiscount, setAmountBeforeDiscount] = useState(initial.amountBeforeDiscount ?? "");
   const [discount, setDiscount] = useState(initial.discount ?? "");
@@ -155,6 +157,7 @@ export function useExpenseFields(
       calculateMissingAmount,
     } satisfies ExpenseFieldsState,
     selectedAccount,
+    resetCategory: () => setCategoryChoice(undefined),
     resetDiscount,
     amountError: discountEnabled && !amounts.ok ? amounts.error : undefined,
     input: selectedAccount

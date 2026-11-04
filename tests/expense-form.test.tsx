@@ -71,17 +71,69 @@ describe("formulario de gasto manual", () => {
     expect(fetchMock).toHaveBeenCalled();
   });
 
-  it("sugiere la fecha y hora actuales y pide elegir categoría", () => {
+  it("sugiere la fecha y hora actuales y preselecciona Alimentación", () => {
     render(<ExpenseForm accounts={accounts} categories={categories} />);
     expect((screen.getByLabelText("Fecha") as HTMLInputElement).value).not.toBe("");
     expect((screen.getByLabelText("Hora (opcional)") as HTMLInputElement).value).not.toBe("");
-    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("");
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("food");
     expect(screen.getByRole("button", { name: "Guardar pendiente" })).toBeTruthy();
   });
 
   it("preselecciona Itaú pesos cuando está activa, aunque no sea la primera cuenta", () => {
     render(<ExpenseForm accounts={defaultAndAlternativeAccounts} categories={categories} />);
     expect((screen.getByLabelText("Cuenta de origen") as HTMLSelectElement).value).toBe("itau-uyu");
+  });
+
+  it.each(["Itau pesos", "ITAU PESOS", "  itau pesos  "])("reconoce la cuenta predeterminada aunque se llame %s", (name) => {
+    render(<ExpenseForm accounts={[accounts[1], { ...accounts[0], name }]} categories={categories} />);
+    expect((screen.getByLabelText("Cuenta de origen") as HTMLSelectElement).value).toBe("account-uyu");
+  });
+
+  it("no adivina una cuenta cuando dos nombres equivalentes resultan ambiguos", () => {
+    render(<ExpenseForm accounts={[{ ...accounts[0], id: "one", name: "Itau pesos" }, { ...accounts[0], id: "two", name: "ITAU PESOS" }]} categories={categories} />);
+    expect((screen.getByLabelText("Cuenta de origen") as HTMLSelectElement).value).toBe("");
+  });
+
+  it("selecciona Alimentación al terminar de cargar sin perder el borrador ni reemplazar una selección manual", async () => {
+    const user = userEvent.setup();
+    const health = { id: "health", name: "Salud", systemKey: "health" as const };
+    const view = render(<ExpenseForm accounts={accounts} categories={[]} categoriesReady={false} />);
+    await user.type(screen.getByLabelText("Título"), "Compra de ejemplo");
+    view.rerender(<ExpenseForm accounts={accounts} categories={[health, ...categories]} />);
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("food");
+    expect((screen.getByLabelText("Título") as HTMLInputElement).value).toBe("Compra de ejemplo");
+    await user.selectOptions(screen.getByLabelText("Categoría"), "health");
+    view.rerender(<ExpenseForm accounts={accounts} categories={[{ ...categories[0], name: "Comida" }, health]} />);
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("health");
+    await user.selectOptions(screen.getByLabelText("Categoría"), "");
+    view.rerender(<ExpenseForm accounts={accounts} categories={[health, ...categories]} />);
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("");
+  });
+
+  it("mantiene Alimentación como preferencia al renombrarla y no elige otra si falta o está archivada", () => {
+    const health = { id: "health", name: "Salud", systemKey: "health" as const };
+    const view = render(<ExpenseForm accounts={accounts} categories={[health, { ...categories[0], name: "Comida" }]} />);
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("food");
+    view.rerender(<ExpenseForm accounts={accounts} categories={[health]} />);
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("");
+    view.rerender(<ExpenseForm accounts={accounts} categories={[health, { ...categories[0], archivedAt: new Date() }]} />);
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("");
+  });
+
+  it("restablece Itaú pesos y Alimentación después de guardar otra cuenta y categoría", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ id: "expense", title: "Compra", amount: "10.00", currency: "UYU" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<ExpenseForm accounts={defaultAndAlternativeAccounts} categories={[...categories, { id: "health", name: "Salud", systemKey: "health" }]} />);
+    await user.type(screen.getByLabelText("Título"), "Compra");
+    await user.type(screen.getByLabelText("Importe"), "10");
+    await user.selectOptions(screen.getByLabelText("Cuenta de origen"), "wallet-uyu");
+    await user.selectOptions(screen.getByLabelText("Categoría"), "health");
+    await user.click(screen.getByRole("button", { name: "Registrar gasto" }));
+    await screen.findByRole("link", { name: "Ver detalle y evidencia" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ accountId: "wallet-uyu", categoryId: "health" });
+    expect((screen.getByLabelText("Cuenta de origen") as HTMLSelectElement).value).toBe("itau-uyu");
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("food");
   });
 
   it("permite elegir otra cuenta y no elige una cuenta distinta si falta o está archivada la predeterminada", async () => {
@@ -182,7 +234,7 @@ describe("formulario de gasto manual", () => {
       }),
     );
     expect((screen.getByLabelText("Importe") as HTMLInputElement).value).toBe("");
-    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("");
+    expect((screen.getByLabelText("Categoría") as HTMLSelectElement).value).toBe("food");
   });
 
   it("muestra una validación del servidor sin perder el formulario", async () => {

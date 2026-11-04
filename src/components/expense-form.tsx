@@ -36,7 +36,7 @@ export function ExpenseForm({
   onCategoryRejected?: () => void;
 }) {
   const router = useRouter();
-  const { fields, selectedAccount, input, amountError, resetDiscount } = useExpenseFields(
+  const { fields, selectedAccount, input, amountError, resetDiscount, resetCategory } = useExpenseFields(
     accounts,
     categories,
   );
@@ -72,7 +72,7 @@ export function ExpenseForm({
       fields.note.set("");
       fields.amount.set("");
       resetDiscount();
-      fields.categoryId.set("");
+      resetCategory();
       const defaults = currentExpenseDateTime();
       fields.operationDate.set(defaults.operationDate);
       fields.operationTime.set(defaults.operationTime);

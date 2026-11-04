@@ -4,6 +4,27 @@ test.beforeEach(async ({ context }) => {
   await context.addCookies([{ name: "e2e_session", value: "synthetic-transfer-user", url: "http://localhost:3000" }]);
 });
 
+test("preselecciona Itaú pesos y Alimentación y vuelve a esos valores al registrar", async ({ page }) => {
+  let submitted: Record<string, unknown> = {};
+  await page.route("**/api/expenses", async route => {
+    submitted = route.request().postDataJSON();
+    await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ id: "e2e-expense", title: "Compra sintética", currency: "UYU", ...submitted }) });
+  });
+  await page.goto("/e2e/transfer?form=expense");
+  const account = page.getByRole("combobox", { name: "Cuenta de origen", exact: true });
+  const category = page.getByRole("combobox", { name: "Categoría", exact: true });
+  await expect(account).toHaveValue("e2e-itau-uyu");
+  await expect(category).toHaveValue("e2e-food");
+  await account.selectOption("e2e-billetera-uyu");
+  await page.getByLabel("Título").fill("Compra sintética");
+  await page.getByLabel("Importe", { exact: true }).fill("10");
+  await page.getByRole("button", { name: "Registrar gasto", exact: true }).click();
+  await expect(page.getByText("Gasto registrado", { exact: true })).toBeVisible();
+  expect(submitted).toMatchObject({ accountId: "e2e-billetera-uyu", categoryId: "e2e-food" });
+  await expect(account).toHaveValue("e2e-itau-uyu");
+  await expect(category).toHaveValue("e2e-food");
+});
+
 for (const example of [
   { first: "Importe sin descuento", firstValue: "1100", second: "Descuento", secondValue: "81,15", target: "Importe", expected: "1018.85", changed: "1200", recalculated: "1118.85" },
   { first: "Descuento", firstValue: "81,15", second: "Importe sin descuento", secondValue: "1100", target: "Importe", expected: "1018.85", changed: "100", recalculated: "1000.00" },
