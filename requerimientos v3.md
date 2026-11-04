@@ -10,6 +10,7 @@ Estado: definición confirmada por el usuario mediante `grill-with-docs`. Implem
 - Ejemplo sintético en UYU: `1.200,00 = 1.220,00 + (−20,00)`.
 - Mantener el importe final efectivamente debitado como importe del gasto para saldos y reportes, sin contabilizar el descuento como otro movimiento.
 - Cargar importes reales conocidos. Los tres campos son editables; al completar dos y quedar el tercero vacío, calcular el faltante. Si los tres ya tienen valor, validar la igualdad sin sobrescribir silenciosamente un valor ingresado; impedir guardar si no se cumple. No aplicar automáticamente un porcentaje ni determinar elegibilidad fiscal.
+- Ajuste confirmado tras la publicación: en el formulario se puede escribir el descuento con o sin signo menos. Al salir del segundo campo, el descuento se interpreta como rebaja y se completa el tercero. Si se modifica uno de esos dos datos, se actualiza el campo calculado al perder el foco; si se edita el calculado manualmente, se vuelve a validar la igualdad sin sobrescribir esa elección. El contrato de persistencia conserva el descuento negativo o cero.
 - Permitir alta con o sin desglose y edición de los tres campos, conservando la igualdad.
 - Empezar el alta con el campo habitual «Importe final» y ofrecer «Agregar descuento» para cargar el desglose.
 - Mantener el importe final de todos los gastos anteriores y asignarles `descuento = 0` e `importe_sin_descuento = importe`. No modificar sus saldos ni totales por este cambio.
@@ -34,6 +35,8 @@ Todos los ejemplos usan importes sintéticos en UYU. Se mantienen las reglas mon
 10. El desglose de un gasto se puede abrir sobre su importe con mouse, toque y teclado.
 11. La autorización y el aislamiento por usuario se mantienen al consultar y editar los nuevos campos.
 12. Los canales existentes de emails y pendientes siguen operativos sin incorporar nuevas funciones de desglose a sus parsers o formularios en esta ampliación.
+13. Cargar importe sin descuento `1.100,00` y descuento `81,15` sin signo completa el importe final con `1.018,85` al salir del segundo campo y envía el descuento como `−81,15`. Se verifica cualquiera de los dos órdenes de ingreso para cada pareja de campos.
+14. El campo calculado se actualiza al salir de un dato de origen modificado, hasta que el usuario decida editarlo manualmente. Los tres valores manuales incoherentes siguen impidiendo guardar.
 
 ## Cierre
 
@@ -59,3 +62,5 @@ Verificación local: 308 pruebas de Vitest pasan en 58 archivos; el recorrido de
 Al preparar la publicación se verificó que la migración de fotos mensuales `0018` ya estaba aplicada en producción. Se incorpora su registro y declaración de esquema como antecedente; la tarea programada de fotos se mantiene como trabajo separado.
 
 Preparación de publicación: copia aislada con 306 pruebas satisfactorias en 57 archivos, typecheck y lint completos. Las dos pruebas del trabajo separado de fotos se verificaron en el árbol local. La migración de descuentos también se ensayó en una rama temporal de producción, comprobando integridad de los importes originales, igualdad monetaria y descuento cero en los gastos anteriores.
+
+Verificación del ajuste de autocompletado al perder el foco: 317 pruebas en 57 archivos, 14 recorridos de navegador en escritorio y móvil, typecheck y lint completos satisfactorios. El ajuste se limita al formulario; no requiere modificar el esquema ni aplicar otra migración.

@@ -4,7 +4,8 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountView } from "@/modules/accounts/domain";
 import { preferredAccountId } from "@/modules/accounts/defaults";
 import type { CategoryView } from "@/modules/categories/domain";
-import { resolveExpenseAmounts } from "@/modules/expenses/amounts";
+import { resolveExpenseAmounts, type ExpenseAmounts } from "@/modules/expenses/amounts";
+import { normalizeMoneyAmount } from "@/modules/money/decimal";
 
 export const expenseErrorMessages: Record<string, string> = {
   INVALID_DATE: "Ingresá una fecha válida para el gasto.",
@@ -14,7 +15,7 @@ export const expenseErrorMessages: Record<string, string> = {
   INVALID_NOTE: "La nota puede tener hasta 1000 caracteres.",
   INVALID_AMOUNT: "Ingresá un importe positivo con hasta 2 decimales.",
   INVALID_AMOUNT_BEFORE_DISCOUNT: "Ingresá un importe sin descuento positivo con hasta 2 decimales.",
-  INVALID_DISCOUNT: "Ingresá un descuento negativo o cero con hasta 2 decimales.",
+  INVALID_DISCOUNT: "Ingresá un descuento válido con hasta 2 decimales.",
   INCONSISTENT_EXPENSE_AMOUNTS: "El importe final debe ser igual al importe sin descuento más el descuento.",
   INVALID_CURRENCY: "Elegí una moneda admitida.",
   ACCOUNT_NOT_FOUND: "La cuenta no está disponible, no tiene saldo inicial o la fecha del movimiento es anterior a su fecha inicial. Configurá el saldo o corregí la cuenta o la fecha.",
@@ -26,6 +27,11 @@ type TextField = {
   value: string;
   set: Dispatch<SetStateAction<string>>;
 };
+
+function discountFromForm(value: string): string {
+  const magnitude = normalizeMoneyAmount(value);
+  return magnitude ? `-${magnitude}` : value;
+}
 
 export type ExpenseFieldsState = {
   operationDate: TextField;
@@ -95,24 +101,42 @@ export function useExpenseFields(
   const [amount, setAmount] = useState(initial.amount ?? "");
   const [amountBeforeDiscount, setAmountBeforeDiscount] = useState(initial.amountBeforeDiscount ?? "");
   const [discount, setDiscount] = useState(initial.discount ?? "");
+  const [calculatedField, setCalculatedField] = useState<keyof ExpenseAmounts>();
   const [discountEnabled, setDiscountEnabled] = useState(Boolean(initial.discount && initial.discount !== "0.00" && initial.discount !== "0"));
   const selectedAccount = accounts.find((account) => account.id === accountId);
-  const amounts = resolveExpenseAmounts({ amount, amountBeforeDiscount, discount });
+  const amounts = resolveExpenseAmounts({ amount, amountBeforeDiscount, discount: discountFromForm(discount) });
+
+  function editAmount(field: keyof ExpenseAmounts, setter: Dispatch<SetStateAction<string>>): Dispatch<SetStateAction<string>> {
+    return value => {
+      if (calculatedField === field) setCalculatedField(undefined);
+      setter(value);
+    };
+  }
 
   function resetDiscount() {
     setDiscountEnabled(false);
     setAmountBeforeDiscount("");
     setDiscount("");
+    setCalculatedField(undefined);
   }
   function toggleDiscount() {
     if (discountEnabled) resetDiscount();
-    else { setDiscountEnabled(true); setAmountBeforeDiscount(""); setDiscount(""); }
+    else { setDiscountEnabled(true); setAmountBeforeDiscount(""); setDiscount(""); setCalculatedField(undefined); }
   }
   function calculateMissingAmount() {
-    if (!discountEnabled || [amount, amountBeforeDiscount, discount].filter(value => value.trim() !== "").length !== 2 || !amounts.ok) return;
-    if (!amount.trim()) setAmount(amounts.value.amount);
-    if (!amountBeforeDiscount.trim()) setAmountBeforeDiscount(amounts.value.amountBeforeDiscount);
-    if (!discount.trim()) setDiscount(amounts.value.discount);
+    if (!discountEnabled) return;
+    const signedDiscount = discountFromForm(discount);
+    if (signedDiscount !== discount) setDiscount(signedDiscount);
+    const values = { amount, amountBeforeDiscount, discount: signedDiscount };
+    const keys = Object.keys(values) as (keyof ExpenseAmounts)[];
+    const empty = keys.filter(key => values[key].trim() === "");
+    const target = empty.length === 1 ? empty[0] : empty.length === 0 ? calculatedField : undefined;
+    if (!target) return;
+    const resolved = resolveExpenseAmounts({ ...values, [target]: "" });
+    if (!resolved.ok) return;
+    const setters = { amount: setAmount, amountBeforeDiscount: setAmountBeforeDiscount, discount: setDiscount };
+    setters[target](resolved.value[target]);
+    setCalculatedField(target);
   }
 
   return {
@@ -123,9 +147,9 @@ export function useExpenseFields(
       note: { value: note, set: setNote },
       accountId: { value: accountId, set: setAccountId },
       categoryId: { value: categoryId, set: setCategoryId },
-      amount: { value: amount, set: setAmount },
-      amountBeforeDiscount: { value: amountBeforeDiscount, set: setAmountBeforeDiscount },
-      discount: { value: discount, set: setDiscount },
+      amount: { value: amount, set: editAmount("amount", setAmount) },
+      amountBeforeDiscount: { value: amountBeforeDiscount, set: editAmount("amountBeforeDiscount", setAmountBeforeDiscount) },
+      discount: { value: discount, set: editAmount("discount", setDiscount) },
       discountEnabled,
       toggleDiscount,
       calculateMissingAmount,
@@ -259,7 +283,7 @@ export function ExpenseFields({
         <button type="button" onClick={fields.toggleDiscount} className="min-h-10 text-sm font-semibold text-emerald-900 underline underline-offset-4">
           {fields.discountEnabled ? "Quitar descuento" : "Agregar descuento"}
         </button>
-        {fields.discountEnabled && <p className="mt-1 text-sm text-stone-600">Importe final = importe sin descuento + descuento. Dejá un campo vacío para calcularlo con los otros dos. Ingresá el descuento con signo negativo o cero.</p>}
+        {fields.discountEnabled && <p className="mt-1 text-sm text-stone-600">Completá dos campos: el tercero se calcula al salir del campo. Podés ingresar el descuento con o sin signo menos; se resta del importe sin descuento.</p>}
       </div>
       {fields.discountEnabled && <>
         <label className="block text-sm font-medium">

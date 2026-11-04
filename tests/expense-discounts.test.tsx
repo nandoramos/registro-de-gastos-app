@@ -40,6 +40,77 @@ it.each([
   expect((screen.getByLabelText(calculated) as HTMLInputElement).value).toBe(expected);
 });
 
+it.each([
+  ["Importe sin descuento", "1100", "Descuento", "81,15", "Importe", "1018.85"],
+  ["Descuento", "81,15", "Importe sin descuento", "1100", "Importe", "1018.85"],
+  ["Importe", "1018,85", "Descuento", "81,15", "Importe sin descuento", "1100.00"],
+  ["Descuento", "81,15", "Importe", "1018,85", "Importe sin descuento", "1100.00"],
+  ["Importe sin descuento", "1100", "Importe", "1018,85", "Descuento", "-81.15"],
+  ["Importe", "1018,85", "Importe sin descuento", "1100", "Descuento", "-81.15"],
+])("calcula al salir del segundo campo: %s + %s, %s + %s", async (first, firstValue, second, secondValue, calculated, expected) => {
+  const user = userEvent.setup();
+  render(<ExpenseForm accounts={accounts} categories={categories} />);
+  await user.click(screen.getByRole("button", { name: "Agregar descuento" }));
+  await user.type(screen.getByLabelText(first), firstValue);
+  await user.type(screen.getByLabelText(second), secondValue);
+  expect((screen.getByLabelText(calculated) as HTMLInputElement).value).toBe("");
+  await user.click(screen.getByLabelText("Título"));
+  expect((screen.getByLabelText(calculated) as HTMLInputElement).value).toBe(expected);
+  expect((screen.getByLabelText("Descuento") as HTMLInputElement).value).toBe("-81.15");
+});
+
+it.each([
+  ["Importe sin descuento", "1100", "Descuento", "-81,15", "Importe", "1018.85", "1200", "1118.85"],
+  ["Importe", "1018,85", "Descuento", "-81,15", "Importe sin descuento", "1100.00", "1118,85", "1200.00"],
+  ["Importe sin descuento", "1100", "Importe", "1018,85", "Descuento", "-81.15", "1200", "-181.15"],
+])("actualiza %s al volver a cambiar uno de los dos datos ingresados", async (first, firstValue, second, secondValue, calculated, expected, changedValue, changedExpected) => {
+  const user = userEvent.setup();
+  render(<ExpenseForm accounts={accounts} categories={categories} />);
+  await user.click(screen.getByRole("button", { name: "Agregar descuento" }));
+  await user.type(screen.getByLabelText(first), firstValue);
+  await user.type(screen.getByLabelText(second), secondValue);
+  await user.click(screen.getByLabelText("Título"));
+  expect((screen.getByLabelText(calculated) as HTMLInputElement).value).toBe(expected);
+  await user.clear(screen.getByLabelText(first));
+  await user.type(screen.getByLabelText(first), changedValue);
+  expect((screen.getByLabelText(calculated) as HTMLInputElement).value).toBe(expected);
+  await user.click(screen.getByLabelText("Título"));
+  expect((screen.getByLabelText(calculated) as HTMLInputElement).value).toBe(changedExpected);
+});
+
+it("no sobrescribe un valor calculado que el usuario decide editar manualmente", async () => {
+  const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+  const user = userEvent.setup();
+  render(<ExpenseForm accounts={accounts} categories={categories} />);
+  await user.type(screen.getByLabelText("Título"), "Compra sintética");
+  await user.selectOptions(screen.getByLabelText("Categoría"), "food");
+  await user.click(screen.getByRole("button", { name: "Agregar descuento" }));
+  await user.type(screen.getByLabelText("Importe sin descuento"), "1100");
+  await user.type(screen.getByLabelText("Descuento"), "-81,15");
+  await user.click(screen.getByLabelText("Título"));
+  await user.clear(screen.getByLabelText("Importe"));
+  await user.type(screen.getByLabelText("Importe"), "1000");
+  await user.click(screen.getByRole("button", { name: "Registrar gasto" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("importe sin descuento más el descuento");
+  expect((screen.getByLabelText("Importe") as HTMLInputElement).value).toBe("1000");
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it("envía como rebaja el descuento ingresado sin signo y calcula el débito exacto", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(Response.json({ id: "expense", title: "Compra", amount: "1018.85", currency: "UYU" }));
+  vi.stubGlobal("fetch", fetchMock);
+  const user = userEvent.setup();
+  render(<ExpenseForm accounts={accounts} categories={categories} />);
+  await user.type(screen.getByLabelText("Título"), "Compra");
+  await user.selectOptions(screen.getByLabelText("Categoría"), "food");
+  await user.click(screen.getByRole("button", { name: "Agregar descuento" }));
+  await user.type(screen.getByLabelText("Importe sin descuento"), "1100");
+  await user.type(screen.getByLabelText("Descuento"), "81,15");
+  await user.click(screen.getByRole("button", { name: "Registrar gasto" }));
+  expect(fetchMock).toHaveBeenCalledOnce();
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ amount: "1018.85", amountBeforeDiscount: "1100.00", discount: "-81.15" });
+});
+
 it("impide guardar tres valores incoherentes sin cambiar lo escrito", async () => {
   const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
   const user = userEvent.setup();

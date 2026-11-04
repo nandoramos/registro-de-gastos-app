@@ -4,6 +4,32 @@ test.beforeEach(async ({ context }) => {
   await context.addCookies([{ name: "e2e_session", value: "synthetic-transfer-user", url: "http://localhost:3000" }]);
 });
 
+for (const example of [
+  { first: "Importe sin descuento", firstValue: "1100", second: "Descuento", secondValue: "81,15", target: "Importe", expected: "1018.85", changed: "1200", recalculated: "1118.85" },
+  { first: "Descuento", firstValue: "81,15", second: "Importe sin descuento", secondValue: "1100", target: "Importe", expected: "1018.85", changed: "100", recalculated: "1000.00" },
+  { first: "Importe", firstValue: "1018,85", second: "Descuento", secondValue: "81,15", target: "Importe sin descuento", expected: "1100.00", changed: "1118,85", recalculated: "1200.00" },
+  { first: "Descuento", firstValue: "81,15", second: "Importe", secondValue: "1018,85", target: "Importe sin descuento", expected: "1100.00", changed: "100", recalculated: "1118.85" },
+  { first: "Importe sin descuento", firstValue: "1100", second: "Importe", secondValue: "1018,85", target: "Descuento", expected: "-81.15", changed: "1200", recalculated: "-181.15" },
+  { first: "Importe", firstValue: "1018,85", second: "Importe sin descuento", secondValue: "1100", target: "Descuento", expected: "-81.15", changed: "1000", recalculated: "-100.00" },
+]) {
+  test(`calcula ${example.target} al salir de ${example.second}, después de ${example.first}`, async ({ page }) => {
+    await page.goto("/e2e/transfer?form=expense");
+    await page.getByRole("button", { name: "Agregar descuento" }).click();
+    const first = page.getByLabel(example.first, { exact: true });
+    const second = page.getByLabel(example.second, { exact: true });
+    const target = page.getByLabel(example.target, { exact: true });
+    await first.fill(example.firstValue);
+    await second.fill(example.secondValue);
+    await expect(target).toHaveValue("");
+    await second.press("Tab");
+    await expect(target).toHaveValue(example.expected);
+    await first.fill(example.changed);
+    await expect(target).toHaveValue(example.expected);
+    await first.press("Tab");
+    await expect(target).toHaveValue(example.recalculated);
+  });
+}
+
 test("carga un descuento, consulta el desglose y edita con validación en escritorio y móvil", async ({ page }, testInfo) => {
   let submitted: Record<string, unknown> = {};
   await page.route("**/api/expenses", async route => {
