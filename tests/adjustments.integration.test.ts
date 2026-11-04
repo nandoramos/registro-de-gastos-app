@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
@@ -35,6 +35,8 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-10-28T12:00:00Z"));
   await db.delete(schema.manualAdjustment);
   await db.delete(schema.sourceEvent);
   await db.delete(schema.financialAccount);
@@ -45,6 +47,7 @@ beforeEach(async () => {
   ]);
 });
 
+afterEach(() => vi.useRealTimers());
 afterAll(async () => database.close());
 
 describe("ajustes manuales", () => {

@@ -3,6 +3,7 @@ import type { PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
 import type { AccountCurrency } from "@/modules/accounts/domain";
 import type { ExpensesDatabase } from "@/modules/expenses/service";
+import { monthEndDate } from "@/lib/month-end";
 
 export type MovementType = "expense" | "income" | "transfer" | "withdrawal" | "conversion" | "adjustment";
 export type MovementStatusFilter = "active" | "voided" | "all";
@@ -49,7 +50,7 @@ export async function listMovementHistory<T extends PgQueryResultHKT>(db: Expens
   const hasDateRange = Boolean(filters.startDate || filters.endDate);
   const month = filters.month ?? currentMonth();
   const startDate = hasDateRange ? filters.startDate : `${month}-01`;
-  const endDate = hasDateRange ? filters.endDate : `${month}-31`;
+  const endDate = hasDateRange ? filters.endDate : monthEndDate(month);
   const accountIds = [...new Set([...(filters.accountIds ?? []), ...(filters.accountId ? [filters.accountId] : [])])];
   const categoryIds = [...new Set([...(filters.categoryIds ?? []), ...(filters.categoryId ? [filters.categoryId] : [])])];
   const types = [...new Set([...(filters.types ?? []), ...(filters.type ? [filters.type] : [])])];
