@@ -115,7 +115,7 @@ describe("registro manual de gastos", () => {
     expect(await balance()).toBe("-20.00");
     const edited = await expenseResourceResponse(request(`/api/expenses/${id}`, "PATCH", { ...completeExpense, amount: "30" }), id, db, ownerAccess);
     expect(edited.status).toBe(200);
-    expect(await db.select().from(schema.expenseRevision)).toHaveLength(0);
+    expect(await db.select().from(schema.expenseRevision)).toHaveLength(1);
     expect(await balance()).toBe("-30.00");
     await changeMovementStatus(db, "expense-owner", "expense", id, "void");
     expect(await balance()).toBe("0.00");
@@ -253,7 +253,7 @@ describe("registro manual de gastos", () => {
     expect(response.status).toBe(404);
   });
 
-  it("corrige un gasto y conserva la evidencia sin guardar versiones de edición", async () => {
+  it("corrige un gasto, conserva la evidencia y registra la versión anterior y la nueva", async () => {
     const created = await expensesCollectionResponse(
       request("/api/expenses", "POST", completeExpense),
       db,
@@ -288,7 +288,7 @@ describe("registro manual de gastos", () => {
         source: original.source,
       }),
     );
-    expect(body.history).toEqual([]);
+    expect(body.history).toEqual([expect.objectContaining({ previous: expect.objectContaining({ amount: "1250.50" }), current: expect.objectContaining({ amount: "1300.25" }) })]);
     expect(await db.select().from(schema.sourceEvent)).toHaveLength(1);
   });
 

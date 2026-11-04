@@ -8,6 +8,7 @@ import type { CategoryView } from "@/modules/categories/domain";
 import type { MovementHistoryItem } from "@/modules/movements/history";
 import type { MovementType } from "@/modules/movements/status";
 import type { PendingEntryView } from "@/modules/pending-entries/service";
+import { ExpenseAmount } from "@/components/expense-amount";
 import { ExpenseEditForm } from "@/components/expense-edit-form";
 import { IncomeEditForm } from "@/components/income-edit-form";
 import { TransferForm } from "@/components/transfer-form";
@@ -30,6 +31,7 @@ function TwoSidedAmount({ source, destination }: { source: string; destination: 
 
 function amountLabel(movement: MovementHistoryItem) {
   if (isTwoSided(movement)) return <TwoSidedAmount source={formatMoneyAmount(movement.source.currency, movement.source.amount)} destination={formatMoneyAmount(movement.destination.currency, movement.destination.amount)} />;
+  if (movement.type === "expense") return <ExpenseAmount amount={movement.amount} amountBeforeDiscount={movement.amountBeforeDiscount} discount={movement.discount} currency={movement.currency} title={movement.title} negative />;
   const sign = movement.type === "income" || movement.type === "adjustment" && movement.direction === "increase" ? "+" : "−";
   return `${sign} ${formatMoneyAmount(movement.currency, movement.amount)}`;
 }

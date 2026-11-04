@@ -121,9 +121,17 @@ El importe principal de un gasto es siempre lo efectivamente debitado de su cuen
 
 Si el comercio expresa el precio en otra moneda, ese precio se conserva como referencia en la evidencia disponible y no se suma como un segundo gasto. Si todavía no se conoce el importe debitado, la entrada permanece pendiente de revisión; no se calcula una conversión estimada ni se cambia la etiqueta de moneda conservando el mismo importe.
 
-Esta regla determina el importe de un gasto; no convierte todas las salidas de dinero en gastos. El capital de las transferencias propias sigue excluido del gasto. El tratamiento específico de comisiones vinculadas a transferencias o conversiones y de devoluciones o ajustes de IVA por pagos con débito queda fuera del MVP.
+Esta regla determina el importe de un gasto; no convierte todas las salidas de dinero en gastos. El capital de las transferencias propias sigue excluido del gasto. El tratamiento específico de comisiones vinculadas a transferencias o conversiones y de devoluciones o ajustes de IVA acreditados después del pago queda fuera del alcance actual. La ampliación v3 admite registrar el desglose de un descuento ya aplicado al débito de la compra, según la sección siguiente.
 
 El MVP conserva la evidencia original disponible, pero no calcula ni genera automáticamente movimientos vinculados por esas comisiones o devoluciones, ni recalcula un gasto por ajustes posteriores. Se mantiene como importe del gasto lo efectivamente debitado y conocido, sin estimar descuentos o devoluciones.
+
+### Descuentos aplicados al pagar — ampliación v3
+
+Se admite conservar el importe sin descuento y el descuento real ya aplicado al pagar, junto con el importe final del gasto. La igualdad es `importe = importe_sin_descuento + descuento`: el descuento es negativo o cero y los otros dos importes son positivos. El importe final sigue siendo lo efectivamente debitado y se utiliza para los saldos y reportes.
+
+El usuario proporciona importes reales conocidos y la aplicación debe validar la igualdad entre los tres campos. Los tres son editables: al completar dos y dejar el tercero vacío, se calcula el faltante; si los tres están informados y no son coherentes, se impide guardar sin sobrescribir silenciosamente lo ingresado. No calcula automáticamente un porcentaje de devolución de IVA ni decide qué compras tienen derecho al beneficio. Una acreditación separada posterior al pago queda para otra etapa. Aunque la motivación inicial es el IVA, los campos admiten otros descuentos reales aplicados al pagar.
+
+El desglose se puede consultar sobre el importe con mouse, toque en celular y teclado. El alta empieza con el importe final y ofrece «Agregar descuento»; la edición permite modificar los tres importes respetando la igualdad. Todos los gastos anteriores conservan su importe final y reciben descuento cero e importe sin descuento igual al importe final; la misma regla se aplica a nuevas cargas simples. En esta etapa no se amplía el parser de emails ni el flujo de entradas pendientes. Las decisiones y casos de aceptación están confirmados en [requerimientos v3](../requerimientos%20v3.md). La implementación se verifica con TDD antes de su publicación.
 
 ### Criterios de confianza para el registro directo
 Una entrada completa se considera confiable cuando cumple todas estas condiciones:

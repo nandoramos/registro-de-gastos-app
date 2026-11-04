@@ -104,6 +104,8 @@ describe("edición de gastos", () => {
           accountId: "account-uyu",
           categoryId: "health",
           amount: "42.50",
+          amountBeforeDiscount: "42.50",
+          discount: "0.00",
           currency: "UYU",
         }),
       }),

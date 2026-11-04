@@ -20,7 +20,7 @@ function changedFields(
     categories.find((category) => category.id === id)?.name ?? id;
   const display: Record<
     keyof ExpenseInput,
-    { label: string; value: (value: string | null) => string }
+    { label: string; value: (value: string | null | undefined) => string }
   > = {
     operationDate: { label: "Fecha", value: (value) => value ?? "" },
     operationTime: {
@@ -35,6 +35,8 @@ function changedFields(
       value: (value) => categoryName(value ?? ""),
     },
     amount: { label: "Importe", value: (value) => value ?? "" },
+    amountBeforeDiscount: { label: "Importe sin descuento", value: value => value ?? "Sin indicar" },
+    discount: { label: "Descuento", value: value => value ?? "Sin indicar" },
     currency: { label: "Moneda", value: (value) => value ?? "" },
   };
 

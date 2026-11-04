@@ -3,6 +3,7 @@ import {
   type AccountCurrency,
 } from "@/modules/accounts/domain";
 import { normalizeMoneyAmount } from "@/modules/money/decimal";
+import { resolveExpenseAmounts, type ExpenseAmountsError } from "./amounts";
 export { normalizeMoneyAmount } from "@/modules/money/decimal";
 
 export type ExpenseInput = {
@@ -13,6 +14,8 @@ export type ExpenseInput = {
   categoryId: string;
   accountId: string;
   amount: string;
+  amountBeforeDiscount?: string;
+  discount?: string;
   currency: AccountCurrency;
 };
 
@@ -37,6 +40,7 @@ export type ExpenseDetail = Omit<ExpenseInput, "accountId" | "categoryId"> & {
 };
 
 export type ExpenseValidationError =
+  | ExpenseAmountsError
   | "INVALID_DATE"
   | "INVALID_TIME"
   | "INVALID_TITLE"
@@ -93,6 +97,8 @@ export function adaptManualExpense(input: unknown): ValidationResult {
     categoryId: value.categoryId,
     accountId: value.accountId,
     amount: value.amount,
+    ...(value.amountBeforeDiscount !== undefined ? { amountBeforeDiscount: value.amountBeforeDiscount } : {}),
+    ...(value.discount !== undefined ? { discount: value.discount } : {}),
     currency: value.currency,
   };
 
@@ -127,8 +133,8 @@ export function adaptManualExpense(input: unknown): ValidationResult {
   if (typeof value.categoryId !== "string" || value.categoryId.length === 0) {
     return { ok: false, error: "INVALID_CATEGORY" };
   }
-  const amount = normalizeMoneyAmount(value.amount);
-  if (!amount) return { ok: false, error: "INVALID_AMOUNT" };
+  const amounts = resolveExpenseAmounts(value);
+  if (!amounts.ok) return amounts;
   if (!accountCurrencies.includes(value.currency as AccountCurrency)) {
     return { ok: false, error: "INVALID_CURRENCY" };
   }
@@ -143,7 +149,7 @@ export function adaptManualExpense(input: unknown): ValidationResult {
         note: note as string | null,
         categoryId: value.categoryId,
         accountId: value.accountId,
-        amount,
+        ...amounts.value,
         currency: value.currency as AccountCurrency,
       },
       original,

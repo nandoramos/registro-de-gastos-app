@@ -21,6 +21,8 @@ type EditableExpense = Pick<
   | "title"
   | "note"
   | "amount"
+  | "amountBeforeDiscount"
+  | "discount"
   | "currency"
   | "account"
   | "category"
@@ -42,7 +44,7 @@ export function ExpenseEditForm({
   onCategoryRejected?: () => void;
 }) {
   const router = useRouter();
-  const { fields, selectedAccount, input } = useExpenseFields(
+  const { fields, selectedAccount, input, amountError } = useExpenseFields(
     accounts,
     categories,
     {
@@ -53,6 +55,8 @@ export function ExpenseEditForm({
       accountId: expense.account.id,
       categoryId: expense.category.id,
       amount: expense.amount,
+      amountBeforeDiscount: expense.amountBeforeDiscount,
+      discount: expense.discount,
     },
   );
   const [pending, setPending] = useState(false);
@@ -69,6 +73,7 @@ export function ExpenseEditForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!input || !category.valid) return;
+    if (amountError) { setError(expenseErrorMessages[amountError]); return; }
     setPending(true);
     setError(undefined);
     setSaved(false);

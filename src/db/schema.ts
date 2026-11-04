@@ -324,6 +324,9 @@ export const expense = pgTable(
     title: text("title").notNull(),
     note: text("note"),
     amount: numeric("amount", { precision: 18, scale: 2 }).notNull(),
+    // The migration's INSERT trigger fills this from amount for legacy callers.
+    amountBeforeDiscount: numeric("amount_before_discount", { precision: 18, scale: 2 }).notNull().$defaultFn(() => sql`null`),
+    discount: numeric("discount", { precision: 18, scale: 2 }).notNull().default("0"),
     currency: text("currency").$type<"UYU" | "USD">().notNull(),
     voidedAt: timestamp("voided_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -338,6 +341,9 @@ export const expense = pgTable(
     uniqueIndex("expense_source_event_unique").on(table.sourceEventId),
     check("expense_title_not_blank", sql`btrim(${table.title}) <> ''`),
     check("expense_amount_positive", sql`${table.amount} > 0`),
+    check("expense_amount_before_discount_positive", sql`${table.amountBeforeDiscount} > 0`),
+    check("expense_discount_nonpositive", sql`${table.discount} <= 0`),
+    check("expense_amounts_consistent", sql`${table.amount} = ${table.amountBeforeDiscount} + ${table.discount}`),
     check("expense_currency_allowed", sql`${table.currency} in ('UYU', 'USD')`),
   ],
 );

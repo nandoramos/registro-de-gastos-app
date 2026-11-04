@@ -25,6 +25,14 @@ Cuenta en la que se acredita el dinero de una transferencia propia o conversión
 Dinero efectivamente debitado de la cuenta de origen por el gasto, expresado en la moneda de esa cuenta; en efectivo, es el dinero efectivamente pagado. Un precio del comercio en otra moneda no sustituye ese importe.
 _Evitar_: precio original del comercio como sinónimo cuando difiera del importe debitado.
 
+**Importe sin descuento**:
+Importe de la compra antes de aplicar el descuento, expresado en la misma moneda que el importe del gasto.
+_Evitar_: importe sin IVA como sinónimo.
+
+**Descuento**:
+Reducción aplicada al importe de una compra al momento del pago. Se expresa como un importe negativo o cero en la moneda del gasto; sumado al importe sin descuento da el importe efectivamente pagado.
+_Evitar_: porcentaje como sinónimo del importe de descuento; acreditación posterior como sinónimo.
+
 **Evento de fuente**:
 Registro de una entrada recibida y su procedencia, conservado sin modificar su contenido original. Puede servir como evidencia de un movimiento financiero, pero no equivale por sí solo a un movimiento registrado.
 _Evitar_: gasto o movimiento como sinónimo de evento de fuente.

@@ -4,6 +4,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountView } from "@/modules/accounts/domain";
 import { preferredAccountId } from "@/modules/accounts/defaults";
 import type { CategoryView } from "@/modules/categories/domain";
+import { resolveExpenseAmounts } from "@/modules/expenses/amounts";
 
 export const expenseErrorMessages: Record<string, string> = {
   INVALID_DATE: "Ingresá una fecha válida para el gasto.",
@@ -12,6 +13,9 @@ export const expenseErrorMessages: Record<string, string> = {
   INVALID_TITLE: "Ingresá un título de hasta 120 caracteres.",
   INVALID_NOTE: "La nota puede tener hasta 1000 caracteres.",
   INVALID_AMOUNT: "Ingresá un importe positivo con hasta 2 decimales.",
+  INVALID_AMOUNT_BEFORE_DISCOUNT: "Ingresá un importe sin descuento positivo con hasta 2 decimales.",
+  INVALID_DISCOUNT: "Ingresá un descuento negativo o cero con hasta 2 decimales.",
+  INCONSISTENT_EXPENSE_AMOUNTS: "El importe final debe ser igual al importe sin descuento más el descuento.",
   INVALID_CURRENCY: "Elegí una moneda admitida.",
   ACCOUNT_NOT_FOUND: "La cuenta no está disponible, no tiene saldo inicial o la fecha del movimiento es anterior a su fecha inicial. Configurá el saldo o corregí la cuenta o la fecha.",
   CATEGORY_NOT_FOUND: "La categoría elegida ya no está disponible.",
@@ -31,6 +35,11 @@ export type ExpenseFieldsState = {
   accountId: TextField;
   categoryId: TextField;
   amount: TextField;
+  amountBeforeDiscount: TextField;
+  discount: TextField;
+  discountEnabled: boolean;
+  toggleDiscount: () => void;
+  calculateMissingAmount: () => void;
 };
 
 type InitialExpenseFields = {
@@ -41,6 +50,8 @@ type InitialExpenseFields = {
   accountId?: string;
   categoryId?: string;
   amount?: string;
+  amountBeforeDiscount?: string;
+  discount?: string;
 };
 
 export function currentExpenseDateTime() {
@@ -82,7 +93,27 @@ export function useExpenseFields(
     initial.categoryId ?? "",
   );
   const [amount, setAmount] = useState(initial.amount ?? "");
+  const [amountBeforeDiscount, setAmountBeforeDiscount] = useState(initial.amountBeforeDiscount ?? "");
+  const [discount, setDiscount] = useState(initial.discount ?? "");
+  const [discountEnabled, setDiscountEnabled] = useState(Boolean(initial.discount && initial.discount !== "0.00" && initial.discount !== "0"));
   const selectedAccount = accounts.find((account) => account.id === accountId);
+  const amounts = resolveExpenseAmounts({ amount, amountBeforeDiscount, discount });
+
+  function resetDiscount() {
+    setDiscountEnabled(false);
+    setAmountBeforeDiscount("");
+    setDiscount("");
+  }
+  function toggleDiscount() {
+    if (discountEnabled) resetDiscount();
+    else { setDiscountEnabled(true); setAmountBeforeDiscount(""); setDiscount(""); }
+  }
+  function calculateMissingAmount() {
+    if (!discountEnabled || [amount, amountBeforeDiscount, discount].filter(value => value.trim() !== "").length !== 2 || !amounts.ok) return;
+    if (!amount.trim()) setAmount(amounts.value.amount);
+    if (!amountBeforeDiscount.trim()) setAmountBeforeDiscount(amounts.value.amountBeforeDiscount);
+    if (!discount.trim()) setDiscount(amounts.value.discount);
+  }
 
   return {
     fields: {
@@ -93,8 +124,15 @@ export function useExpenseFields(
       accountId: { value: accountId, set: setAccountId },
       categoryId: { value: categoryId, set: setCategoryId },
       amount: { value: amount, set: setAmount },
+      amountBeforeDiscount: { value: amountBeforeDiscount, set: setAmountBeforeDiscount },
+      discount: { value: discount, set: setDiscount },
+      discountEnabled,
+      toggleDiscount,
+      calculateMissingAmount,
     } satisfies ExpenseFieldsState,
     selectedAccount,
+    resetDiscount,
+    amountError: discountEnabled && !amounts.ok ? amounts.error : undefined,
     input: selectedAccount
       ? {
           operationDate,
@@ -104,6 +142,9 @@ export function useExpenseFields(
           accountId,
           categoryId,
           amount,
+          ...(discountEnabled
+            ? amounts.ok ? amounts.value : { amountBeforeDiscount, discount }
+            : { amountBeforeDiscount: amount, discount: "0.00" }),
           currency: selectedAccount.currency,
         }
       : undefined,
@@ -203,6 +244,7 @@ export function ExpenseFields({
           inputMode="decimal"
           value={fields.amount.value}
           onChange={(event) => fields.amount.set(event.target.value)}
+          onBlur={fields.calculateMissingAmount}
           placeholder="0,00"
           className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
         />
@@ -213,6 +255,22 @@ export function ExpenseFields({
           {selectedAccount?.currency ?? "—"}
         </output>
       </div>
+      <div className="sm:col-span-2">
+        <button type="button" onClick={fields.toggleDiscount} className="min-h-10 text-sm font-semibold text-emerald-900 underline underline-offset-4">
+          {fields.discountEnabled ? "Quitar descuento" : "Agregar descuento"}
+        </button>
+        {fields.discountEnabled && <p className="mt-1 text-sm text-stone-600">Importe final = importe sin descuento + descuento. Dejá un campo vacío para calcularlo con los otros dos. Ingresá el descuento con signo negativo o cero.</p>}
+      </div>
+      {fields.discountEnabled && <>
+        <label className="block text-sm font-medium">
+          Importe sin descuento
+          <input inputMode="decimal" value={fields.amountBeforeDiscount.value} onChange={event => fields.amountBeforeDiscount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+        </label>
+        <label className="block text-sm font-medium">
+          Descuento
+          <input value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="-0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+        </label>
+      </>}
       <label className="block text-sm font-medium sm:col-span-2">
         Nota (opcional)
         <textarea

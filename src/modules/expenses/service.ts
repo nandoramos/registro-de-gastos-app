@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
 import type { ExpenseDetail, ExpenseInput } from "./domain";
+import { resolveExpenseAmounts, type ExpenseAmountsError } from "./amounts";
 
 export type ExpensesDatabase<T extends PgQueryResultHKT> = PgDatabase<
   T,
@@ -16,6 +17,8 @@ const detailSelection = {
   title: schema.expense.title,
   note: schema.expense.note,
   amount: schema.expense.amount,
+  amountBeforeDiscount: schema.expense.amountBeforeDiscount,
+  discount: schema.expense.discount,
   currency: schema.expense.currency,
   accountId: schema.financialAccount.id,
   accountName: schema.financialAccount.name,
@@ -80,6 +83,8 @@ export async function getExpenseDetail<T extends PgQueryResultHKT>(
     title: row.title,
     note: row.note,
     amount: row.amount,
+    amountBeforeDiscount: row.amountBeforeDiscount,
+    discount: row.discount,
     currency: row.currency,
     account: {
       id: row.accountId,
@@ -100,7 +105,7 @@ type RegistrationResult =
   | { ok: true; expense: ExpenseDetail }
   | {
       ok: false;
-      error: "ACCOUNT_NOT_FOUND" | "CATEGORY_NOT_FOUND" | "CURRENCY_MISMATCH";
+      error: "ACCOUNT_NOT_FOUND" | "CATEGORY_NOT_FOUND" | "CURRENCY_MISMATCH" | ExpenseAmountsError;
     };
 
 export async function validateExpenseReferences<T extends PgQueryResultHKT>(
@@ -163,6 +168,8 @@ export async function registerExpense<T extends PgQueryResultHKT>(
   original: Record<string, unknown>,
   sourceType: "manual" | "email",
 ): Promise<RegistrationResult> {
+  const amounts = resolveExpenseAmounts(input);
+  if (!amounts.ok) return amounts;
   const references = await validateExpenseReferences(db, userId, input);
   if (!references.ok) return references;
 
@@ -185,7 +192,7 @@ export async function registerExpense<T extends PgQueryResultHKT>(
       operationTime: input.operationTime,
       title: input.title,
       note: input.note,
-      amount: input.amount,
+      ...amounts.value,
       currency: input.currency,
     });
   });
@@ -199,6 +206,7 @@ type UpdateResult =
   | {
       ok: false;
       error:
+        | ExpenseAmountsError
         | "NOT_FOUND"
         | "MOVEMENT_VOIDED"
         | "ACCOUNT_NOT_FOUND"
@@ -214,12 +222,22 @@ const expenseSnapshotSelection = {
   categoryId: schema.expense.categoryId,
   accountId: schema.expense.accountId,
   amount: schema.expense.amount,
+  amountBeforeDiscount: schema.expense.amountBeforeDiscount,
+  discount: schema.expense.discount,
   currency: schema.expense.currency,
 };
 
 function storedExpenseInput(input: ExpenseInput): ExpenseInput {
   return {
-    ...input,
+    operationDate: input.operationDate,
+    title: input.title,
+    note: input.note,
+    categoryId: input.categoryId,
+    accountId: input.accountId,
+    amount: input.amount,
+    amountBeforeDiscount: input.amountBeforeDiscount ?? input.amount,
+    discount: input.discount ?? "0.00",
+    currency: input.currency,
     operationTime:
       input.operationTime && /^\d{2}:\d{2}$/.test(input.operationTime)
         ? `${input.operationTime}:00`
@@ -247,10 +265,12 @@ export async function updateExpense<T extends PgQueryResultHKT>(
     );
   if (!ownedExpense) return { ok: false, error: "NOT_FOUND" };
 
+  const amounts = resolveExpenseAmounts(input);
+  if (!amounts.ok) return amounts;
   const [currentReferences] = await db.select({ accountId: schema.expense.accountId, categoryId: schema.expense.categoryId }).from(schema.expense).where(and(eq(schema.expense.id, expenseId), eq(schema.expense.userId, userId)));
   const references = await validateExpenseReferences(db, userId, input, currentReferences);
   if (!references.ok) return references;
-  const currentInput = storedExpenseInput(input);
+  const currentInput = storedExpenseInput({ ...input, ...amounts.value });
 
   const changed = await db.transaction(async (transaction) => {
     const [previous] = await transaction
@@ -279,6 +299,13 @@ export async function updateExpense<T extends PgQueryResultHKT>(
       .returning(expenseSnapshotSelection);
     if (!current) return false;
 
+    await transaction.insert(schema.expenseRevision).values({
+      id: crypto.randomUUID(),
+      expenseId,
+      userId,
+      previous: storedExpenseInput(previous),
+      current: storedExpenseInput(current),
+    });
     return true;
   });
   if (!changed) return { ok: false, error: "NOT_FOUND" };

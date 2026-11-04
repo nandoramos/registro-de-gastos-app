@@ -117,6 +117,8 @@ describe("formulario de gasto manual", () => {
           title: "Mercado sintético",
           note: "Compra ficticia",
           amount: "42.50",
+          amountBeforeDiscount: "42.50",
+          discount: "0.00",
           currency: "USD",
           account: {
             id: "account-usd",
@@ -173,6 +175,8 @@ describe("formulario de gasto manual", () => {
           accountId: "account-usd",
           categoryId: "food",
           amount: "42.50",
+          amountBeforeDiscount: "42.50",
+          discount: "0.00",
           currency: "USD",
         }),
       }),

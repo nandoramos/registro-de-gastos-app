@@ -36,7 +36,7 @@ export function ExpenseForm({
   onCategoryRejected?: () => void;
 }) {
   const router = useRouter();
-  const { fields, selectedAccount, input } = useExpenseFields(
+  const { fields, selectedAccount, input, amountError, resetDiscount } = useExpenseFields(
     accounts,
     categories,
   );
@@ -53,6 +53,7 @@ export function ExpenseForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!input || !categoryValid) return;
+    if (amountError) { setError(expenseErrorMessages[amountError]); return; }
     setPending(true);
     setError(undefined);
     setCreated(undefined);
@@ -70,6 +71,7 @@ export function ExpenseForm({
       fields.title.set("");
       fields.note.set("");
       fields.amount.set("");
+      resetDiscount();
       fields.categoryId.set("");
       const defaults = currentExpenseDateTime();
       fields.operationDate.set(defaults.operationDate);
@@ -116,7 +118,7 @@ export function ExpenseForm({
             <Button disabled={pending || !selectedAccount || !categoryValid}>
               {pending ? "Registrando…" : "Registrar gasto"}
             </Button>
-            <SavePendingButton entryType="expense" draft={{ operationDate: fields.operationDate.value, operationTime: fields.operationTime.value, title: fields.title.value, note: fields.note.value, accountId: fields.accountId.value, categoryId: fields.categoryId.value, amount: fields.amount.value, currency: selectedAccount?.currency }} />
+            {!fields.discountEnabled && <SavePendingButton entryType="expense" draft={{ operationDate: fields.operationDate.value, operationTime: fields.operationTime.value, title: fields.title.value, note: fields.note.value, accountId: fields.accountId.value, categoryId: fields.categoryId.value, amount: fields.amount.value, currency: selectedAccount?.currency }} />}
           </div>
           {error && !(categoriesReady && fields.categoryId.value && !categoryValid) && (
             <p role="alert" className="mt-4 text-sm text-red-800">
