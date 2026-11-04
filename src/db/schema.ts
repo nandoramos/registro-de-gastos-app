@@ -156,6 +156,39 @@ export const financialAccount = pgTable(
   ],
 );
 
+export const monthlyAccountSnapshot = pgTable(
+  "monthly_account_snapshot",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accountId: text("account_id")
+      .notNull()
+      .references(() => financialAccount.id, { onDelete: "no action" }),
+    snapshotDate: date("snapshot_date").notNull(),
+    accountName: text("account_name").notNull(),
+    accountKind: text("account_kind").$type<"bank" | "cash">().notNull(),
+    currency: text("currency").$type<"UYU" | "USD">().notNull(),
+    isArchived: boolean("is_archived").notNull(),
+    balance: numeric("balance", { precision: 18, scale: 2 }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("monthly_account_snapshot_user_account_date_unique").on(
+      table.userId,
+      table.accountId,
+      table.snapshotDate,
+    ),
+    index("monthly_account_snapshot_date_idx").on(table.snapshotDate),
+    check("monthly_account_snapshot_name_not_blank", sql`btrim(${table.accountName}) <> ''`),
+    check("monthly_account_snapshot_kind_allowed", sql`${table.accountKind} in ('bank', 'cash')`),
+    check("monthly_account_snapshot_currency_allowed", sql`${table.currency} in ('UYU', 'USD')`),
+  ],
+);
+
 export const expenseCategory = pgTable(
   "expense_category",
   {
