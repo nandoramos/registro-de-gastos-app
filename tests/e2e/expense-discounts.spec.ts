@@ -4,6 +4,31 @@ test.beforeEach(async ({ context }) => {
   await context.addCookies([{ name: "e2e_session", value: "synthetic-transfer-user", url: "http://localhost:3000" }]);
 });
 
+test("consulta saldos antes de cargar y agrega la cuenta de origen sin duplicar las habituales", async ({ page }, testInfo) => {
+  if (testInfo.project.name === "mobile") await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/e2e/transfer?form=expense");
+  const panel = page.getByRole("region", { name: "Saldos de las cuentas" });
+  await expect(panel.getByRole("listitem")).toHaveCount(2);
+  await expect(panel.getByText("$1.000,00", { exact: true })).toBeVisible();
+  await expect(panel.getByText("$500,00", { exact: true })).toBeVisible();
+  const direct = (await page.getByRole("heading", { name: "Registro directo", exact: true }).boundingBox())!;
+  const panelBox = (await panel.boundingBox())!;
+  expect(panelBox.y).toBeGreaterThan(direct.y + direct.height);
+  const account = page.getByRole("combobox", { name: "Cuenta de origen", exact: true });
+  await account.selectOption("e2e-prex-usd");
+  await expect(panel.getByRole("listitem")).toHaveCount(3);
+  await expect(panel.getByText("Prex dólares", { exact: true })).toBeVisible();
+  await expect(panel.getByText("U$S 100,00", { exact: true })).toBeVisible();
+  await page.getByLabel("Importe", { exact: true }).fill("20");
+  await expect(panel.getByText("U$S 100,00", { exact: true })).toBeVisible();
+  await panel.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await page.screenshot({ path: testInfo.outputPath("saldos.png") });
+  await account.selectOption("e2e-billetera-uyu");
+  await expect(panel.getByRole("listitem")).toHaveCount(2);
+  await expect(panel.getByText("Prex dólares", { exact: true })).toHaveCount(0);
+});
+
 test("preselecciona Itaú pesos y Alimentación y vuelve a esos valores al registrar", async ({ page }) => {
   let submitted: Record<string, unknown> = {};
   await page.route("**/api/expenses", async route => {

@@ -44,6 +44,12 @@ El alta de gastos preselecciona la cuenta activa «Itaú pesos» en UYU y la cat
 
 La categoría predeterminada se selecciona también cuando termina de cargar la lista, sin perder los datos ingresados ni reemplazar una elección manual. El usuario puede cambiar ambos valores y, después de registrar un gasto, el alta vuelve a las preferencias para la próxima carga. La edición conserva la cuenta y categoría propias del movimiento.
 
+## Saldos durante el alta manual
+
+Debajo de «Registro directo» se muestran los saldos actuales de las cuentas activas Itaú pesos y Billetera en UYU. Al elegir otra cuenta de origen se agrega su saldo, en su propia moneda, sin duplicar las cuentas habituales. Al cambiar de origen se reemplaza esa cuenta adicional.
+
+El saldo corresponde a los movimientos registrados: escribir el borrador no lo modifica. Después de guardar se utilizan los datos actualizados por el servidor. Un saldo desconocido se informa como «Saldo no disponible», sin confundirlo con cero. Las referencias ausentes o archivadas no se muestran. En escritorio el panel queda a la derecha; en celular queda debajo del formulario.
+
 ## Cierre
 
 El usuario confirmó el entendimiento compartido y autorizó la implementación con TDD. El usuario autorizó posteriormente aplicar la migración y publicar el cambio.
@@ -72,3 +78,5 @@ Preparación de publicación: copia aislada con 306 pruebas satisfactorias en 57
 Verificación del ajuste de autocompletado al perder el foco: 317 pruebas en 57 archivos, 14 recorridos de navegador en escritorio y móvil, typecheck y lint completos satisfactorios. El ajuste se limita al formulario; no requiere modificar el esquema ni aplicar otra migración.
 
 Verificación de las preferencias de carga manual: 325 pruebas en 57 archivos, typecheck y lint completos satisfactorios. Los valores iniciales y su restablecimiento tras registrar se verificaron en escritorio y móvil, junto con las 14 regresiones del desglose de descuentos.
+
+Verificación del panel de saldos: 329 pruebas en 58 archivos y 28 recorridos de navegador en escritorio y móvil satisfactorios, incluidos selección de cuentas, saldos sin duplicados, moneda explícita y ancho de 320 px. Typecheck y lint completos satisfactorios. Se reutilizan los saldos autorizados que ya recibe el formulario; no se modifica el esquema ni se agregan consultas.

@@ -16,6 +16,7 @@ import { expenseWouldOverdraw } from "@/modules/expenses/domain";
 import { SavePendingButton } from "@/components/save-pending-button";
 import { formatMoneyAmount } from "@/modules/money/format";
 import { preferredAccountId } from "@/modules/accounts/defaults";
+import { ExpenseAccountBalances } from "@/components/expense-account-balances";
 
 type CreatedExpense = {
   id: string;
@@ -128,32 +129,35 @@ export function ExpenseForm({
         </div>
       </form>
 
-      <aside className="h-fit rounded-2xl border border-stone-200 bg-stone-50 p-6">
-        {created ? (
-          <>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
-              Gasto registrado
-            </p>
-            <h2 className="mt-3 text-xl font-semibold">{created.title}</h2>
-            <p className="mt-2 text-stone-600">
-              {formatMoneyAmount(created.currency, created.amount)}
-            </p>
-            <Link
-              href={"/privado/gastos/" + created.id}
-              className="mt-6 inline-flex min-h-12 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4"
-            >
-              Ver detalle y evidencia
-            </Link>
-          </>
-        ) : (
-          <>
-            <h2 className="font-semibold">Registro directo</h2>
-            <p className="mt-3 text-sm leading-6 text-stone-600">
-              Un gasto completo y coherente se registra al guardar. La fecha de
-              carga queda separada de la fecha del gasto.
-            </p>
-          </>
-        )}
+      <aside className="grid h-fit min-w-0 gap-4">
+        <section className="rounded-2xl border border-stone-200 bg-stone-50 p-6">
+          {created ? (
+            <>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
+                Gasto registrado
+              </p>
+              <h2 className="mt-3 text-xl font-semibold">{created.title}</h2>
+              <p className="mt-2 text-stone-600">
+                {formatMoneyAmount(created.currency, created.amount)}
+              </p>
+              <Link
+                href={"/privado/gastos/" + created.id}
+                className="mt-6 inline-flex min-h-12 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4"
+              >
+                Ver detalle y evidencia
+              </Link>
+            </>
+          ) : (
+            <>
+              <h2 className="font-semibold">Registro directo</h2>
+              <p className="mt-3 text-sm leading-6 text-stone-600">
+                Un gasto completo y coherente se registra al guardar. La fecha de
+                carga queda separada de la fecha del gasto.
+              </p>
+            </>
+          )}
+        </section>
+        <ExpenseAccountBalances accounts={accounts} selectedAccountId={fields.accountId.value} />
       </aside>
     </div>
   );
