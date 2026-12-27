@@ -24,27 +24,27 @@ export default async function NewConversionPage() {
   }
   const currencies = new Set(accounts.map((account) => account.currency));
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-6 py-8 sm:px-12 sm:py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-7">
+    <main className="app-page mx-auto min-h-dvh max-w-5xl px-6 py-8 sm:px-12 sm:py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-7">
         <Link href="/privado" className="font-semibold">
           Biyuya
         </Link>
         <SignOutButton />
       </header>
       <div className="py-10 sm:py-14">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mandarina">
           Cambio entre cuentas propias
         </p>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight">
           Registrar conversión
         </h1>
-        <p className="mt-4 max-w-2xl leading-7 text-stone-600">
+        <p className="mt-4 max-w-2xl leading-7 text-muted">
           Indicá cuánto salió y cuánto llegó realmente. La cotización es una
           ayuda editable; el cambio efectivo se calcula con los importes
           finales.
         </p>
         {currencies.size < 2 ? (
-          <p className="mt-8 rounded-xl bg-amber-50 p-5 text-amber-950">
+          <p className="mt-8 rounded-xl bg-surface p-5 text-mandarina">
             Necesitás al menos una cuenta en UYU y otra en USD. Podés crearlas
             en{" "}
             <Link className="font-semibold underline" href="/privado/cuentas">

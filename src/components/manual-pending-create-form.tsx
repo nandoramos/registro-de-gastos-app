@@ -38,15 +38,15 @@ export function ManualPendingCreateForm() {
     }
   }
 
-  return <section className="mt-8 rounded-2xl border border-stone-200 p-5">
+  return <section className="mt-8 rounded-2xl border border-line p-5">
     <h2 className="font-semibold">Nuevo pendiente manual</h2>
-    <p className="mt-1 text-sm text-stone-600">Elegí el tipo. No afecta saldos ni totales hasta que lo registres.</p>
+    <p className="mt-1 text-sm text-muted">Elegí el tipo. No afecta saldos ni totales hasta que lo registres.</p>
     <div className="mt-4 flex flex-wrap gap-3">
       <select aria-label="Tipo de pendiente" value={entryType} onChange={(event) => setEntryType(event.target.value as typeof entryType)} className="min-h-12 rounded-xl border px-3">
         {types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
       <Button type="button" disabled={busy} onClick={create}>{busy ? "Creando…" : "Crear pendiente"}</Button>
     </div>
-    {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
+    {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
   </section>;
 }

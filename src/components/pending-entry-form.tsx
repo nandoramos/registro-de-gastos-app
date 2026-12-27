@@ -85,11 +85,11 @@ export function PendingEntryForm({
 
   if (expenseId) {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+      <div className="rounded-2xl border border-line bg-petrol p-6">
         <h2 className="text-xl font-semibold">Gasto registrado</h2>
         <Link
           href={"/privado/gastos/" + expenseId}
-          className="mt-4 inline-flex min-h-12 items-center font-semibold text-emerald-900 underline"
+          className="mt-4 inline-flex min-h-12 items-center font-semibold text-mandarina underline"
         >
           Ver gasto registrado
         </Link>
@@ -99,7 +99,7 @@ export function PendingEntryForm({
 
   return (
     <form className="grid gap-5 sm:grid-cols-2" onSubmit={submit}>
-      <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950 sm:col-span-2">
+      <div className="rounded-xl bg-surface p-4 text-sm text-mandarina sm:col-span-2">
         <p className="font-semibold">Falta resolver:</p>
         <ul className="mt-2 list-disc pl-5">
           {issues.map((issue) => (
@@ -139,7 +139,7 @@ export function PendingEntryForm({
         <select
           value={accountId}
           onChange={(event) => setAccountId(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+          className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
         >
           <option value="">Elegir cuenta</option>
           {accounts.map((item) => (
@@ -155,7 +155,7 @@ export function PendingEntryForm({
           value={categoryId}
           disabled={!categoriesReady}
           onChange={(event) => { setCategoryId(event.target.value); selection.change(); setError(undefined); }}
-          className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+          className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
         >
           <option value="">Elegir categoría</option>
           {selection.options.map((item) => (

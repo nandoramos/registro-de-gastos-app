@@ -89,3 +89,14 @@ test("publica la identidad Biyuya y los iconos de instalación", async ({ page }
   expect(svg.ok()).toBe(true);
   expect(svg.headers()["content-type"]).toContain("image/svg+xml");
 });
+
+test("Mandarina suave mantiene contraste nocturno y el logo correcto en el acceso", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(16, 44, 60)");
+  await expect(page.getByRole("img", { name: "Biyuya" })).toHaveAttribute("src", "/brand/logo-dark.svg");
+  const signIn = page.getByRole("button", { name: "Continuar con Google" });
+  await expect(signIn).toHaveCSS("background-color", "rgb(255, 180, 84)");
+  await expect(signIn).toHaveCSS("color", "rgb(16, 44, 60)");
+  await signIn.focus();
+  await expect(signIn).toBeFocused();
+});

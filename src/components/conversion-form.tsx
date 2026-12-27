@@ -163,11 +163,11 @@ export function ConversionForm({
 
   if (registeredId) {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+      <div className="rounded-2xl border border-line bg-petrol p-6">
         <h2 className="text-xl font-semibold">Conversión registrada</h2>
         <Link
           href={`/privado/conversiones/${registeredId}`}
-          className="mt-4 inline-flex min-h-12 items-center font-semibold text-emerald-900 underline underline-offset-4"
+          className="mt-4 inline-flex min-h-12 items-center font-semibold text-mandarina underline underline-offset-4"
         >
           Ver conversión
         </Link>
@@ -177,7 +177,7 @@ export function ConversionForm({
 
   if (pendingId && !entry) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
+      <div className="rounded-2xl border border-mandarina bg-surface p-6">
         <h2 className="text-xl font-semibold">Falta completar la conversión</h2>
         <ul className="mt-3 list-disc pl-5 text-sm">
           {issues.map((issue) => (
@@ -186,7 +186,7 @@ export function ConversionForm({
         </ul>
         <Link
           href={`/privado/pendientes/${pendingId}`}
-          className="mt-4 inline-flex min-h-12 items-center font-semibold text-amber-950 underline underline-offset-4"
+          className="mt-4 inline-flex min-h-12 items-center font-semibold text-mandarina underline underline-offset-4"
         >
           Completar entrada pendiente
         </Link>
@@ -196,11 +196,11 @@ export function ConversionForm({
 
   return (
     <form
-      className="grid gap-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:grid-cols-2"
+      className="entry-form grid gap-5 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-2"
       onSubmit={submit}
     >
       {issues.length > 0 && (
-        <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950 sm:col-span-2">
+        <div className="rounded-xl bg-surface p-4 text-sm text-mandarina sm:col-span-2">
           <p className="font-semibold">Falta resolver:</p>
           <ul className="mt-2 list-disc pl-5">
             {issues.map((issue) => (
@@ -223,7 +223,7 @@ export function ConversionForm({
         <select
           value={institution}
           onChange={(event) => setInstitution(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+          className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
         >
           <option value="">Sin indicar</option>
           <option value="itau">Itaú</option>
@@ -258,7 +258,7 @@ export function ConversionForm({
           onChange={(event) => {
             updateSourceAccount(event.target.value);
           }}
-          className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+          className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
         >
           <option value="">Elegir cuenta</option>
           {accounts.map((account) => (
@@ -277,7 +277,7 @@ export function ConversionForm({
             setQuoteForAccounts(sourceAccountId, event.target.value);
             setDestinationConfirmed(false);
           }}
-          className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+          className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
         >
           <option value="">Elegir cuenta</option>
           {destinationOptions.map((account) => (
@@ -309,12 +309,12 @@ export function ConversionForm({
           placeholder="1 USD = 40,25 UYU"
         />
       </label>
-      {sourceAccount && destinationAccount && <p className="text-sm text-stone-600">Sugerencia según cotización de {quoteDirection}: {quoteDirection === "compra" ? "al cambiar dólares por pesos" : "al cambiar pesos por dólares"}.</p>}
+      {sourceAccount && destinationAccount && <p className="text-sm text-muted">Sugerencia según cotización de {quoteDirection}: {quoteDirection === "compra" ? "al cambiar dólares por pesos" : "al cambiar pesos por dólares"}.</p>}
       <div className="sm:col-span-2">
         <Button type="button" variant="outline" onClick={calculate}>
           Calcular acreditación
         </Button>
-        <p className="mt-2 text-sm text-stone-600">
+        <p className="mt-2 text-sm text-muted">
           La cotización solo ayuda a calcular. Podés editar el resultado antes
           de confirmarlo.
         </p>
@@ -331,7 +331,7 @@ export function ConversionForm({
           className="mt-2 min-h-12 w-full rounded-xl border px-4"
         />
       </label>
-      <label className="flex items-center gap-3 rounded-xl bg-stone-100 p-4 text-sm font-medium sm:col-span-2">
+      <label className="flex items-center gap-3 rounded-xl bg-petrol p-4 text-sm font-medium sm:col-span-2">
         <input
           type="checkbox"
           checked={destinationConfirmed}

@@ -78,7 +78,7 @@ export function EmailIngestionForm({
 
   if (expenseId) {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+      <div className="rounded-2xl border border-line bg-petrol p-6">
         <h2 className="text-xl font-semibold">Gasto registrado</h2>
         <Link
           className="mt-4 inline-flex font-semibold underline"
@@ -91,7 +91,7 @@ export function EmailIngestionForm({
   }
   if (pendingId) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
+      <div className="rounded-2xl border border-mandarina bg-surface p-6">
         <h2 className="text-xl font-semibold">Entrada pendiente</h2>
         <ul className="mt-3 list-disc pl-5 text-sm">
           {issues.map((issue) => (
@@ -110,7 +110,7 @@ export function EmailIngestionForm({
 
   return (
     <form
-      className="grid gap-5 rounded-2xl border bg-white p-6 shadow-sm sm:grid-cols-2"
+      className="entry-form grid gap-5 rounded-2xl border bg-surface p-6 sm:grid-cols-2"
       onSubmit={submit}
     >
       <label className="text-sm font-medium sm:col-span-2">
@@ -124,7 +124,7 @@ export function EmailIngestionForm({
         />
       </label>
       {text && (
-        <div className="rounded-xl bg-stone-100 p-4 text-sm sm:col-span-2">
+        <div className="rounded-xl bg-petrol p-4 text-sm sm:col-span-2">
           <strong>Detectado:</strong>{" "}
           {parsed.kind === "expense"
             ? "compra con débito"
@@ -135,7 +135,7 @@ export function EmailIngestionForm({
           {parsed.issues
             .filter((issue) => issue !== "FINANCIAL_NATURE_REQUIRED")
             .map((issue) => (
-              <p key={issue} className="mt-1 text-amber-900">
+              <p key={issue} className="mt-1 text-mandarina">
                 {emailInterpretationIssueLabel(issue)}
               </p>
             ))}
@@ -147,7 +147,7 @@ export function EmailIngestionForm({
           <select
             value={nature}
             onChange={(event) => setNature(event.target.value as typeof nature)}
-            className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+            className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
           >
             <option value="">Elegir naturaleza</option>
             <option value="expense">Pago de un gasto</option>
@@ -161,7 +161,7 @@ export function EmailIngestionForm({
           aria-label="Cuenta de origen"
           value={accountId}
           onChange={(event) => setManualAccountId(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+          className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
         >
           <option value="">Elegir cuenta</option>
           {accounts.map((account) => (
@@ -171,7 +171,7 @@ export function EmailIngestionForm({
           ))}
         </select>
         {manualAccountId === undefined && suggestedAccountId && (
-          <span className="mt-2 block text-xs text-emerald-800">
+          <span className="mt-2 block text-xs text-mandarina">
             Asignada automáticamente por coincidencia única de moneda. Podés
             corregirla.
           </span>
@@ -184,7 +184,7 @@ export function EmailIngestionForm({
             value={categoryId}
             disabled={!categoriesReady}
           onChange={(event) => { setCategoryId(event.target.value); selection.change(); setError(undefined); }}
-            className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+            className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
           >
             <option value="">Elegir categoría</option>
             {selection.options.map((category) => (

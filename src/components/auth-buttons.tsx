@@ -31,14 +31,14 @@ export function SignInButton() {
       <Button className="w-full" onClick={signIn} disabled={pending}>
         <span
           aria-hidden="true"
-          className="flex size-6 items-center justify-center rounded-full bg-white text-sm font-bold text-stone-800"
+          className="flex size-6 items-center justify-center rounded-full bg-ice text-sm font-bold text-night"
         >
           G
         </span>
         {pending ? "Conectando…" : "Continuar con Google"}
       </Button>
       {error && (
-        <p role="alert" className="text-sm text-red-800">
+        <p role="alert" className="text-sm text-danger">
           No pudimos iniciar sesión. Intentá nuevamente en unos minutos.
         </p>
       )}
@@ -70,7 +70,7 @@ export function SignOutButton() {
         {pending ? "Cerrando…" : "Cerrar sesión"}
       </Button>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-800">
+        <p role="alert" className="mt-2 text-sm text-danger">
           No pudimos cerrar la sesión. Intentá nuevamente.
         </p>
       )}

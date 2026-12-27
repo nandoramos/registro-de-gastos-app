@@ -100,21 +100,21 @@ export function CategoriesManager({
   const visibleCategories = categories.filter((category) => showArchived || !category.archivedAt);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <section aria-labelledby="categories-title">
         <h2 id="categories-title" className="text-xl font-semibold">
           Tus categorías
         </h2>
-        <p className="mt-2 text-sm leading-6 text-stone-600">
+        <p className="mt-2 text-sm leading-6 text-muted">
           Son categorías de un solo nivel. Podés cambiar sus nombres sin perder
           los gastos asociados.
         </p>
-        {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
         <ul className="mt-6 flex flex-col gap-2">
           {visibleCategories.map((category) => (
             <li
               key={category.id}
-              className={`rounded-lg border border-stone-200 bg-white px-3 py-2.5 ${category.archivedAt ? "opacity-75" : ""}`}
+              className={`rounded-lg border border-line bg-surface px-3 py-2.5 ${category.archivedAt ? "opacity-75" : ""}`}
             >
               {editingId === category.id ? (
                 <form
@@ -129,7 +129,7 @@ export function CategoriesManager({
                   </label>
                   <input
                     id={`rename-category-${category.id}`}
-                    className="min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+                    className="min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
                     value={editingName}
                     maxLength={80}
                     required
@@ -151,7 +151,7 @@ export function CategoriesManager({
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{category.name}</p>
-                    <p className="mt-1 text-xs text-stone-500">
+                    <p className="mt-1 text-xs text-muted">
                       {category.archivedAt ? "Archivada" : category.systemKey ? "Inicial" : "Personalizada"}
                     </p>
                   </div>
@@ -193,7 +193,7 @@ export function CategoriesManager({
 
       <section
         aria-labelledby="new-category-title"
-        className="h-fit rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
+        className="h-fit rounded-2xl border border-line bg-surface p-6"
       >
         <h2 id="new-category-title" className="text-xl font-semibold">
           Agregar categoría
@@ -202,7 +202,7 @@ export function CategoriesManager({
           <label className="block text-sm font-medium">
             Nombre
             <input
-              className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+              className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
               value={name}
               maxLength={80}
               required
@@ -214,7 +214,7 @@ export function CategoriesManager({
             {pending ? "Guardando…" : "Agregar categoría"}
           </Button>
         </form>
-        <p className="mt-4 text-xs leading-5 text-stone-500">
+        <p className="mt-4 text-xs leading-5 text-muted">
           «Otros» queda disponible como elección explícita; la app no la asigna
           automáticamente.
         </p>

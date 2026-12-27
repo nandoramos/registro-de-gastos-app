@@ -208,7 +208,7 @@ export function ExpenseFields({
           required
           value={fields.operationDate.value}
           onChange={(event) => fields.operationDate.set(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+          className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
         />
       </label>
       <label className="block text-sm font-medium">
@@ -217,7 +217,7 @@ export function ExpenseFields({
           type="time"
           value={fields.operationTime.value}
           onChange={(event) => fields.operationTime.set(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+          className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
         />
       </label>
       <label className="block text-sm font-medium sm:col-span-2">
@@ -228,7 +228,7 @@ export function ExpenseFields({
           value={fields.title.value}
           onChange={(event) => fields.title.set(event.target.value)}
           placeholder="Ej. Compra en supermercado"
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+          className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
         />
       </label>
       <label className="block text-sm font-medium">
@@ -237,7 +237,7 @@ export function ExpenseFields({
           required
           value={fields.accountId.value}
           onChange={(event) => fields.accountId.set(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none"
+          className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 bg-surface px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
         >
           <option value="">Seleccioná una cuenta</option>
           {accounts.map((account) => (
@@ -254,7 +254,7 @@ export function ExpenseFields({
           disabled={!categoriesReady}
           value={fields.categoryId.value}
           onChange={(event) => { fields.categoryId.set(event.target.value); onCategoryChange?.(); }}
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none"
+          className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 bg-surface px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
         >
           <option value="">Elegí una categoría</option>
           {categories.map((category) => (
@@ -273,29 +273,29 @@ export function ExpenseFields({
           onChange={(event) => fields.amount.set(event.target.value)}
           onBlur={fields.calculateMissingAmount}
           placeholder="0,00"
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+          className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
         />
       </label>
-      <div className="self-end rounded-xl bg-stone-100 px-4 py-3 text-sm">
+      <div className="self-end rounded-xl bg-petrol px-4 py-3 text-sm">
         Moneda de la cuenta
         <output className="ml-2 font-semibold">
           {selectedAccount?.currency ?? "—"}
         </output>
       </div>
       <div className="sm:col-span-2">
-        <button type="button" onClick={fields.toggleDiscount} className="min-h-10 text-sm font-semibold text-emerald-900 underline underline-offset-4">
+        <button type="button" onClick={fields.toggleDiscount} className="min-h-10 text-sm font-semibold text-mandarina underline underline-offset-4">
           {fields.discountEnabled ? "Quitar descuento" : "Agregar descuento"}
         </button>
-        {fields.discountEnabled && <p className="mt-1 text-sm text-stone-600">Completá dos campos: el tercero se calcula al salir del campo. Podés ingresar el descuento con o sin signo menos; se resta del importe sin descuento.</p>}
+        {fields.discountEnabled && <p className="mt-1 text-sm text-muted">Completá dos campos: el tercero se calcula al salir del campo. Podés ingresar el descuento con o sin signo menos; se resta del importe sin descuento.</p>}
       </div>
       {fields.discountEnabled && <>
         <label className="block text-sm font-medium">
           Importe sin descuento
-          <input inputMode="decimal" value={fields.amountBeforeDiscount.value} onChange={event => fields.amountBeforeDiscount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+          <input inputMode="decimal" value={fields.amountBeforeDiscount.value} onChange={event => fields.amountBeforeDiscount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3" />
         </label>
         <label className="block text-sm font-medium">
           Descuento
-          <input value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="-0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+          <input value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="-0,00" className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3" />
         </label>
       </>}
       <label className="block text-sm font-medium sm:col-span-2">
@@ -305,7 +305,7 @@ export function ExpenseFields({
           value={fields.note.value}
           onChange={(event) => fields.note.set(event.target.value)}
           rows={3}
-          className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 focus:border-emerald-800 focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-ice/60 px-4 py-3 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
         />
       </label>
     </>

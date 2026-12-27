@@ -39,7 +39,7 @@ export function MovementStatusActions({ type, id, voided, onChanged }: { type: M
   }
   if (completedAction) {
     return (
-      <p className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">
+      <p className="rounded-xl bg-petrol p-4 text-sm text-foreground">
         {completedAction === "restore" ? "Movimiento restaurado." : "Movimiento anulado."}
       </p>
     );
@@ -49,7 +49,7 @@ export function MovementStatusActions({ type, id, voided, onChanged }: { type: M
       <Button type="button" variant="outline" disabled={busy} onClick={change}>
         {busy ? "Guardando…" : voided ? "Restaurar movimiento" : "Anular movimiento"}
       </Button>
-      {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
     </div>
   );
 }

@@ -23,26 +23,26 @@ export default async function NewTransferPage() {
     redirect("/login?error=unavailable");
   }
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-6 py-8 sm:px-12 sm:py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-7">
+    <main className="app-page mx-auto min-h-dvh max-w-5xl px-6 py-8 sm:px-12 sm:py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-7">
         <Link href="/privado" className="font-semibold">
           Biyuya
         </Link>
         <SignOutButton />
       </header>
       <div className="py-10 sm:py-14">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mandarina">
           Movimiento entre cuentas propias
         </p>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight">
           Registrar transferencia o retiro
         </h1>
-        <p className="mt-4 max-w-2xl leading-7 text-stone-600">
+        <p className="mt-4 max-w-2xl leading-7 text-muted">
           Registrá el débito y la acreditación reales como una sola operación.
           El capital trasladado no se cuenta como gasto.
         </p>
         {accounts.length < 2 ? (
-          <p className="mt-8 rounded-xl bg-amber-50 p-5 text-amber-950">
+          <p className="mt-8 rounded-xl bg-surface p-5 text-mandarina">
             Necesitás al menos dos cuentas propias. Podés crearlas en{" "}
             <Link className="font-semibold underline" href="/privado/cuentas">
               configuración de cuentas

@@ -31,12 +31,12 @@ export default async function PendingEntryPage({
   ]);
   if (!entry) notFound();
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-6 py-10">
+    <main className="app-page mx-auto min-h-dvh max-w-5xl px-6 py-10">
       <Link href="/privado/historial" className="font-semibold underline">
         Cancelar y volver a Movimientos ({pendingCount} pendientes)
       </Link>
       <h1 className="mt-10 text-4xl font-semibold">Completar entrada</h1>
-      <div className="mt-8 rounded-2xl border bg-white p-6">
+      <div className="mt-8 rounded-2xl border bg-surface p-6">
         {entry.interpretation.entryType === "income" ? (
           <PendingIncomeForm entry={entry} accounts={accounts} />
         ) : entry.interpretation.entryType === "email-transfer-choice" ? (
@@ -60,7 +60,7 @@ export default async function PendingEntryPage({
       <div className="mt-6">
         {entry.sourceType === "manual" ? <PendingManualDeleteButton entryId={entry.id} /> : <EntryStatusActions entryId={entry.id} status="pending" />}
       </div>
-      <section className="mt-8 rounded-2xl bg-stone-100 p-6">
+      <section className="mt-8 rounded-2xl bg-petrol p-6">
         <h2 className="font-semibold">Evidencia original</h2>
         <pre className="mt-4 overflow-x-auto text-xs">
           {JSON.stringify(entry.original, null, 2)}

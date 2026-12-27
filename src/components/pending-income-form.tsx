@@ -29,10 +29,10 @@ export function PendingIncomeForm({ entry, accounts, onSaved }: { entry: { id: s
     } catch { setError("No se pudo guardar el ingreso. Revisá la fecha, la cuenta y el importe."); }
     finally { setBusy(false); }
   }
-  if (registeredId) return <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-900">Ingreso registrado. <a className="underline" href={`/privado/ingresos/${registeredId}`}>Ver ingreso</a></p>;
+  if (registeredId) return <p role="status" className="rounded-xl bg-petrol p-4 text-foreground">Ingreso registrado. <a className="underline" href={`/privado/ingresos/${registeredId}`}>Ver ingreso</a></p>;
   return <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
-    {issues.length > 0 && <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950 sm:col-span-2"><p className="font-semibold">Falta resolver:</p><ul className="mt-2 list-disc pl-5">{issues.map((issue) => <li key={issue}>{pendingIssueLabel(issue)}</li>)}</ul></div>}
+    {issues.length > 0 && <div className="rounded-xl bg-surface p-4 text-sm text-mandarina sm:col-span-2"><p className="font-semibold">Falta resolver:</p><ul className="mt-2 list-disc pl-5">{issues.map((issue) => <li key={issue}>{pendingIssueLabel(issue)}</li>)}</ul></div>}
     <IncomeFields accounts={accounts} fields={fields} />
-    <div className="sm:col-span-2"><Button disabled={busy || !input}>{busy ? "Guardando…" : "Guardar y registrar"}</Button>{error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}</div>
+    <div className="sm:col-span-2"><Button disabled={busy || !input}>{busy ? "Guardando…" : "Guardar y registrar"}</Button>{error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}</div>
   </form>;
 }

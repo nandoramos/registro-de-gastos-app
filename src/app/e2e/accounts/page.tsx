@@ -20,8 +20,8 @@ export default async function SyntheticAccountsPage() {
   if (process.env.NODE_ENV !== "development") notFound();
   const session = (await cookies()).get("e2e_session")?.value;
   if (session !== "synthetic-transfer-user") notFound();
-  return <main className="mx-auto min-h-dvh max-w-6xl px-5 py-8 sm:px-10 sm:py-10">
-    <p role="status" className="mb-4 text-xs text-stone-500">Sesión sintética de Playwright · datos ficticios posteriores a una conversión</p>
+  return <main className="app-page mx-auto min-h-dvh max-w-6xl px-5 py-8 sm:px-10 sm:py-10">
+    <p role="status" className="mb-4 text-xs text-muted">Sesión sintética de Playwright · datos ficticios posteriores a una conversión</p>
     <h1 className="mb-6 text-3xl font-semibold">Cuentas</h1>
     <AccountsManager initialAccounts={accounts} quoteSettings={{ buyRate: "39.00", sellRate: "40.00" }} />
   </main>;

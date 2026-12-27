@@ -52,26 +52,26 @@ export function IncomeForm({ accounts }: { accounts: AccountView[] }) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <form className="grid gap-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:grid-cols-2" onSubmit={submit}>
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <form className="entry-form grid gap-5 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-2" onSubmit={submit}>
         <IncomeFields accounts={accounts} fields={fields} />
         <div className="sm:col-span-2">
           <div className="flex flex-wrap items-start gap-3">
             <Button disabled={pending || !selectedAccount}>{pending ? "Registrando…" : "Registrar ingreso"}</Button>
             <SavePendingButton entryType="income" draft={{ operationDate: fields.operationDate.value, operationTime: fields.operationTime.value, title: fields.title.value, note: fields.note.value, accountId: fields.accountId.value, amount: fields.amount.value, currency: selectedAccount?.currency }} />
           </div>
-          {error && <p role="alert" className="mt-4 text-sm text-red-800">{error}</p>}
+          {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
         </div>
       </form>
-      <aside className="h-fit rounded-2xl border border-stone-200 bg-stone-50 p-6">
+      <aside className="h-fit rounded-2xl border border-line bg-petrol p-6">
         {created ? <>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">Ingreso registrado</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-mandarina">Ingreso registrado</p>
           <h2 className="mt-3 text-xl font-semibold">{created.title}</h2>
-          <p className="mt-2 text-stone-600">{formatMoneyAmount(created.currency, created.amount)}</p>
-          <Link href={"/privado/ingresos/" + created.id} className="mt-6 inline-flex min-h-12 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4">Ver ingreso</Link>
+          <p className="mt-2 text-muted">{formatMoneyAmount(created.currency, created.amount)}</p>
+          <Link href={"/privado/ingresos/" + created.id} className="mt-6 inline-flex min-h-12 items-center text-sm font-semibold text-mandarina underline underline-offset-4">Ver ingreso</Link>
         </> : <>
           <h2 className="font-semibold">Registro directo</h2>
-          <p className="mt-3 text-sm leading-6 text-stone-600">El ingreso se suma al saldo de la cuenta elegida. La moneda se toma de esa cuenta.</p>
+          <p className="mt-3 text-sm leading-6 text-muted">El ingreso se suma al saldo de la cuenta elegida. La moneda se toma de esa cuenta.</p>
         </>}
       </aside>
     </div>

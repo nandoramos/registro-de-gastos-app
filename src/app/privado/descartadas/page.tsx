@@ -11,17 +11,17 @@ export default async function DiscardedEntriesPage() {
     access.userId,
   );
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-6 py-10">
+    <main className="app-page mx-auto min-h-dvh max-w-5xl px-6 py-10">
       <Link href="/privado" className="font-semibold">
         Biyuya
       </Link>
       <h1 className="mt-12 text-4xl font-semibold">Descartadas</h1>
-      <p className="mt-4 text-stone-600">
+      <p className="mt-4 text-muted">
         Estas entradas conservan su evidencia y no son movimientos.
       </p>
       <ul className="mt-8 grid gap-3">
         {entries.map((entry) => (
-          <li key={entry.id} className="rounded-2xl border bg-white p-5">
+          <li key={entry.id} className="rounded-2xl border bg-surface p-5">
             <Link
               href={"/privado/descartadas/" + entry.id}
               className="font-semibold underline"

@@ -21,6 +21,6 @@ export function SavePendingButton({ entryType, draft }: { entryType: "expense" |
   }
   return <span className="inline-flex flex-col items-start">
     <Button type="button" variant="outline" disabled={busy} onClick={save}>{busy ? "Guardando…" : "Guardar pendiente"}</Button>
-    {error && <span role="alert" className="mt-2 text-sm text-red-800">No pudimos guardar el pendiente. Intentá nuevamente.</span>}
+    {error && <span role="alert" className="mt-2 text-sm text-danger">No pudimos guardar el pendiente. Intentá nuevamente.</span>}
   </span>;
 }

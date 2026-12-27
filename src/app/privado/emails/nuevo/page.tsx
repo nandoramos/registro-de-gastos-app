@@ -17,21 +17,21 @@ export default async function NewEmailEntryPage() {
     redirect("/login?error=unavailable");
   }
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl px-6 py-8 sm:px-12 sm:py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-7">
+    <main className="app-page mx-auto min-h-dvh max-w-6xl px-6 py-8 sm:px-12 sm:py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-7">
         <Link href="/privado" className="font-semibold">
           Biyuya
         </Link>
         <SignOutButton />
       </header>
       <div className="py-10 sm:py-14">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mandarina">
           Entrada desde email
         </p>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight">
           Ingresar texto al registro
         </h1>
-        <p className="mt-4 max-w-3xl leading-7 text-stone-600">
+        <p className="mt-4 max-w-3xl leading-7 text-muted">
           Pegá el texto de un formato cubierto y elegí la cuenta. La app
           conserva el texto original; los datos ausentes o contradictorios
           quedan pendientes.

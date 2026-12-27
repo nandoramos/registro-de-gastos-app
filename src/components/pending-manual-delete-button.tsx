@@ -25,6 +25,6 @@ export function PendingManualDeleteButton({ entryId }: { entryId: string }) {
   }
   return <div>
     <Button type="button" variant="outline" disabled={busy} onClick={remove}>{busy ? "Borrando…" : "Borrar pendiente"}</Button>
-    {error && <p role="alert" className="mt-2 text-sm text-red-800">No se pudo borrar el pendiente.</p>}
+    {error && <p role="alert" className="mt-2 text-sm text-danger">No se pudo borrar el pendiente.</p>}
   </div>;
 }

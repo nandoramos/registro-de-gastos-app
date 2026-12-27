@@ -27,28 +27,28 @@ export default async function ConversionDetailPage({
   }
   if (!conversion) notFound();
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-6 py-8 sm:px-12 sm:py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-7">
+    <main className="app-page mx-auto min-h-dvh max-w-5xl px-6 py-8 sm:px-12 sm:py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-7">
         <Link href="/privado" className="font-semibold">
           Biyuya
         </Link>
         <SignOutButton />
       </header>
       <div className="py-10 sm:py-14">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mandarina">
           Conversión
         </p>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight">
           {conversion.title}
         </h1>
-        {conversion.voidedAt && <p className="mt-3 font-medium text-amber-800">Este movimiento está anulado.</p>}
+        {conversion.voidedAt && <p className="mt-3 font-medium text-mandarina">Este movimiento está anulado.</p>}
         <div className="mt-6"><MovementStatusActions type="conversion" id={conversion.id} voided={Boolean(conversion.voidedAt)} /></div>
-        <p className="mt-3 text-stone-600">
+        <p className="mt-3 text-muted">
           {conversion.operationDate} · {conversion.withdrawal ? "Retiro y conversión" : "Conversión"}; no participa en los totales de gastos.
         </p>
-        <dl className="mt-8 grid gap-5 rounded-2xl border bg-white p-6 shadow-sm sm:grid-cols-2">
+        <dl className="mt-8 grid gap-5 rounded-2xl border bg-surface p-6 sm:grid-cols-2">
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Importe debitado
             </dt>
             <dd className="mt-1 font-medium">
@@ -59,7 +59,7 @@ export default async function ConversionDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Importe acreditado
             </dt>
             <dd className="mt-1 font-medium">
@@ -70,7 +70,7 @@ export default async function ConversionDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Cambio efectivo
             </dt>
             <dd className="mt-1 text-lg font-semibold">
@@ -78,7 +78,7 @@ export default async function ConversionDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Institución
             </dt>
             <dd className="mt-1 font-medium">
@@ -87,20 +87,20 @@ export default async function ConversionDetailPage({
           </div>
           {conversion.note && (
             <div className="sm:col-span-2">
-              <dt className="text-xs uppercase tracking-wide text-stone-500">
+              <dt className="text-xs uppercase tracking-wide text-muted">
                 Nota
               </dt>
               <dd className="mt-1 whitespace-pre-wrap">{conversion.note}</dd>
             </div>
           )}
         </dl>
-        <section className="mt-8 rounded-2xl bg-stone-100 p-6">
+        <section className="mt-8 rounded-2xl bg-petrol p-6">
           <h2 className="text-xl font-semibold">Evidencia original</h2>
-          <p className="mt-3 text-sm text-stone-600">
+          <p className="mt-3 text-sm text-muted">
             Entrada manual recibida el{" "}
             {conversion.evidence.receivedAt.toLocaleString("es-UY")}.
           </p>
-          <pre className="mt-5 overflow-x-auto rounded-xl bg-stone-900 p-4 text-xs text-stone-100">
+          <pre className="mt-5 overflow-x-auto rounded-xl bg-petrol p-4 text-xs text-foreground">
             {JSON.stringify(conversion.evidence.original, null, 2)}
           </pre>
         </section>

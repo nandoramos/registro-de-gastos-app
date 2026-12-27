@@ -22,10 +22,10 @@ export function CachedExpenseEditor({ userId, expense, accounts }: { userId: str
     <CategoryNotice {...state} />
     {!expense.voidedAt && <section className="mt-8">
       <h2 className="text-xl font-semibold">Corregir gasto</h2>
-      <p className="mt-2 text-sm leading-6 text-stone-600">Los cambios válidos se aplican al gasto. La evidencia original no se modifica.</p>
+      <p className="mt-2 text-sm leading-6 text-muted">Los cambios válidos se aplican al gasto. La evidencia original no se modifica.</p>
       <ExpenseEditForm key={`${userId}:${expense.id}`} expense={expense} accounts={accounts} categories={state.categories ?? []} categoriesReady={!!state.categories} onCategoryRejected={() => void state.refresh(true)} />
     </section>}
-    <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+    <section className="mt-8 rounded-2xl border border-line bg-surface p-6">
       <h2 className="text-xl font-semibold">Historial de correcciones</h2>
       {state.categories && <ExpenseRevisionList history={expense.history} accounts={accounts} categories={state.categories} />}
     </section>
