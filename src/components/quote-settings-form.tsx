@@ -44,8 +44,8 @@ export function QuoteSettingsForm({ initialSettings }: { initialSettings: QuoteS
   }
 
   return (
-    <form onSubmit={save} className="grid max-w-xl gap-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-      <p className="text-sm leading-6 text-stone-600">Las cotizaciones se expresan en pesos uruguayos por dólar y sirven para sugerir conversiones y estimar el saldo total en USD.</p>
+    <form onSubmit={save} className="entry-form grid max-w-xl gap-5 rounded-2xl border border-line bg-surface p-6">
+      <p className="text-sm leading-6 text-muted">Las cotizaciones se expresan en pesos uruguayos por dólar y sirven para sugerir conversiones y estimar el saldo total en USD.</p>
       <label className="text-sm font-medium">
         Cotización de compra (UYU por USD)
         <input aria-label="Cotización de compra" inputMode="decimal" value={buyRate} onChange={(event) => { setBuyRate(event.target.value); setSaved(false); }} required className="mt-2 min-h-12 w-full rounded-xl border px-4" />
@@ -54,9 +54,9 @@ export function QuoteSettingsForm({ initialSettings }: { initialSettings: QuoteS
         Cotización de venta (UYU por USD)
         <input aria-label="Cotización de venta" inputMode="decimal" value={sellRate} onChange={(event) => { setSellRate(event.target.value); setSaved(false); }} required className="mt-2 min-h-12 w-full rounded-xl border px-4" />
       </label>
-      {validation.ok && validation.value.sellBelowBuy && <p role="note" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">La cotización de venta es menor que la de compra. Revisá los valores; podés guardarlos igualmente.</p>}
-      {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-900">{error}</p>}
-      {saved && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">Cotizaciones guardadas.</p>}
+      {validation.ok && validation.value.sellBelowBuy && <p role="note" className="rounded-xl bg-surface p-4 text-sm text-mandarina">La cotización de venta es menor que la de compra. Revisá los valores; podés guardarlos igualmente.</p>}
+      {error && <p role="alert" className="rounded-xl bg-surface p-4 text-sm text-danger">{error}</p>}
+      {saved && <p role="status" className="rounded-xl bg-petrol p-4 text-sm text-foreground">Cotizaciones guardadas.</p>}
       <Button disabled={saving}>{saving ? "Guardando…" : "Guardar cotizaciones"}</Button>
     </form>
   );

@@ -67,31 +67,31 @@ export function IncomeFields({ accounts, fields }: { accounts: AccountView[]; fi
     <>
       <label className="block text-sm font-medium">
         Fecha
-        <input type="date" required value={fields.operationDate.value} onChange={(event) => fields.operationDate.set(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+        <input type="date" required value={fields.operationDate.value} onChange={(event) => fields.operationDate.set(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3" />
       </label>
       <label className="block text-sm font-medium">
         Hora (opcional)
-        <input type="time" value={fields.operationTime.value} onChange={(event) => fields.operationTime.set(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+        <input type="time" value={fields.operationTime.value} onChange={(event) => fields.operationTime.set(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3" />
       </label>
       <label className="block text-sm font-medium sm:col-span-2">
         Detalle
-        <input required maxLength={120} value={fields.title.value} onChange={(event) => fields.title.set(event.target.value)} placeholder="Sueldo" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+        <input required maxLength={120} value={fields.title.value} onChange={(event) => fields.title.set(event.target.value)} placeholder="Sueldo" className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3" />
       </label>
       <label className="block text-sm font-medium">
         Cuenta
-        <select required value={fields.accountId.value} onChange={(event) => fields.accountId.set(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none">
+        <select required value={fields.accountId.value} onChange={(event) => fields.accountId.set(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 bg-surface px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3">
           <option value="">Seleccioná una cuenta</option>
           {accounts.map((account) => <option key={account.id} value={account.id} disabled={Boolean(account.archivedAt) && account.id !== fields.accountId.value}>{account.name} · {account.currency}</option>)}
         </select>
       </label>
       <label className="block text-sm font-medium">
         Importe
-        <input required inputMode="decimal" value={fields.amount.value} onChange={(event) => fields.amount.set(event.target.value)} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
-        {selectedAccount && <output className="mt-2 block text-xs text-stone-500">{selectedAccount.currency}</output>}
+        <input required inputMode="decimal" value={fields.amount.value} onChange={(event) => fields.amount.set(event.target.value)} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3" />
+        {selectedAccount && <output className="mt-2 block text-xs text-muted">{selectedAccount.currency}</output>}
       </label>
       <label className="block text-sm font-medium sm:col-span-2">
         Nota (opcional)
-        <textarea maxLength={1000} value={fields.note.value} onChange={(event) => fields.note.set(event.target.value)} rows={3} className="mt-2 w-full rounded-xl border border-stone-300 p-4 focus:border-emerald-800 focus:outline-none" />
+        <textarea maxLength={1000} value={fields.note.value} onChange={(event) => fields.note.set(event.target.value)} rows={3} className="mt-2 w-full rounded-xl border border-ice/60 p-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3" />
       </label>
     </>
   );

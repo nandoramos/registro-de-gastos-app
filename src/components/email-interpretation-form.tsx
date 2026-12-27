@@ -27,7 +27,7 @@ export function EmailInterpretationForm() {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <form
-        className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"
+        className="entry-form rounded-2xl border border-line bg-surface p-6"
         onSubmit={submit}
       >
         <label className="text-sm font-medium">
@@ -46,27 +46,27 @@ Importe debitado: UYU 1.234,56`}
           />
         </label>
         <Button className="mt-5">Interpretar texto</Button>
-        <p className="mt-4 text-sm leading-6 text-stone-600">
+        <p className="mt-4 text-sm leading-6 text-muted">
           Esta prueba se procesa en el navegador y no crea entradas ni
           movimientos.
         </p>
       </form>
 
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-line bg-surface p-6">
         <h2 className="text-xl font-semibold">Resultado</h2>
         {!result ? (
-          <p className="mt-4 text-stone-600">
+          <p className="mt-4 text-muted">
             Pegá un texto sintético para ver los datos respaldados y los
             problemas detectados.
           </p>
         ) : (
           <div className="mt-5 space-y-6">
             <div>
-              <p className="text-xs uppercase tracking-wide text-stone-500">
+              <p className="text-xs uppercase tracking-wide text-muted">
                 Tipo detectado
               </p>
               <p className="mt-1 font-semibold">{kindLabels[result.kind]}</p>
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="mt-1 text-xs text-muted">
                 Formato: {result.format}
               </p>
             </div>
@@ -95,11 +95,11 @@ Importe debitado: UYU 1.234,56`}
                 Problemas y decisiones pendientes
               </h3>
               {result.issues.length === 0 ? (
-                <p className="mt-2 text-sm text-emerald-800">
+                <p className="mt-2 text-sm text-mandarina">
                   No se detectaron problemas en los campos cubiertos.
                 </p>
               ) : (
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-amber-950">
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-mandarina">
                   {result.issues.map((issue) => (
                     <li key={issue}>{emailInterpretationIssueLabel(issue)}</li>
                   ))}
@@ -116,7 +116,7 @@ Importe debitado: UYU 1.234,56`}
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-stone-500">
+      <dt className="text-xs uppercase tracking-wide text-muted">
         {label}
       </dt>
       <dd className="mt-1 font-medium">{value}</dd>

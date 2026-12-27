@@ -37,7 +37,7 @@ export function EntryStatusActions({
 
   if (done) {
     return (
-      <div className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">
+      <div className="rounded-xl bg-petrol p-4 text-sm text-foreground">
         <p>{discarding ? "Entrada descartada." : "Entrada recuperada."}</p>
         <Link
           href={discarding ? "/privado/descartadas" : "/privado/pendientes"}
@@ -59,7 +59,7 @@ export function EntryStatusActions({
             : "Recuperar a pendientes"}
       </Button>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-800">
+        <p role="alert" className="mt-3 text-sm text-danger">
           No pudimos guardar el cambio. Intentá nuevamente.
         </p>
       )}

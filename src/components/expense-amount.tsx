@@ -69,11 +69,11 @@ export function ExpenseAmount({ amount, amountBeforeDiscount = amount, discount 
       onClick={() => { if (pinned) close(); else { show(); setPinned(true); } }}
       className="max-w-full cursor-pointer whitespace-nowrap rounded-sm underline decoration-dotted underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
     >{negative ? "− " : ""}{finalLabel}</button>
-    {open && createPortal(<div id={id} role="tooltip" onMouseEnter={cancelClose} onMouseLeave={scheduleClose} style={position} className="fixed z-[70] whitespace-normal rounded-xl border border-stone-600 bg-stone-900 p-4 text-sm text-stone-100 shadow-xl">
+    {open && createPortal(<div id={id} role="tooltip" onMouseEnter={cancelClose} onMouseLeave={scheduleClose} style={position} className="fixed z-[70] whitespace-normal rounded-xl border border-line bg-petrol p-4 text-sm text-foreground">
       <dl className="grid gap-2 tabular-nums">
         <div className="flex justify-between gap-3"><dt>Sin descuento</dt><dd>{formatMoneyAmount(currency, amountBeforeDiscount)}</dd></div>
         <div className="flex justify-between gap-3"><dt>Descuento</dt><dd>{formatMoneyAmount(currency, discount)}</dd></div>
-        <div className="flex justify-between gap-3 border-t border-stone-600 pt-2 font-semibold"><dt>Importe final</dt><dd>{finalLabel}</dd></div>
+        <div className="flex justify-between gap-3 border-t border-line pt-2 font-semibold"><dt>Importe final</dt><dd>{finalLabel}</dd></div>
       </dl>
     </div>, document.body)}
   </>;

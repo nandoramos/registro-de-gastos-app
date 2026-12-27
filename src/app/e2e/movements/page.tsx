@@ -43,11 +43,11 @@ export default async function SyntheticMovementsPage({ searchParams }: { searchP
   });
   const filteredPending = status === "voided" || selectedTypes.length > 0 && !selectedTypes.includes("expense") ? [] : pendingEntries;
 
-  return <main className="mx-auto min-h-dvh max-w-7xl px-5 py-8 sm:px-10 sm:py-12">
-    <p role="status" className="mb-4 text-xs text-stone-500">Sesión sintética de Playwright · datos ficticios</p>
+  return <main className="app-page mx-auto min-h-dvh max-w-7xl px-5 py-8 sm:px-10 sm:py-12">
+    <p role="status" className="mb-4 text-xs text-muted">Sesión sintética de Playwright · datos ficticios</p>
     <h1 className="text-4xl font-semibold">Movimientos</h1>
     <MovementFilters accounts={accounts} categories={categories} values={filterValues} houseMode={false} summary={[]} />
-    <p className="mt-6 text-xs text-stone-500">Los pendientes no afectan saldos ni totales.</p>
+    <p className="mt-6 text-xs text-muted">Los pendientes no afectan saldos ni totales.</p>
     <MovementTable movements={filteredMovements} pendingEntries={filteredPending} accounts={accounts} categories={categories} />
   </main>;
 }

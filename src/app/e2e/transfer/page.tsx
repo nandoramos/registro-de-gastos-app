@@ -20,8 +20,8 @@ export default async function SyntheticTransferPage({ searchParams }: { searchPa
   const { form } = await searchParams;
 
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-4 py-6 sm:px-10 sm:py-10">
-      <p role="status" className="mb-4 text-xs text-stone-500">Sesión sintética de Playwright · datos ficticios</p>
+    <main className="app-page mx-auto min-h-dvh max-w-5xl px-4 py-6 sm:px-10 sm:py-10">
+      <p role="status" className="mb-4 text-xs text-muted">Sesión sintética de Playwright · datos ficticios</p>
       <h1 className="mb-6 text-3xl font-semibold">{form === "expense" ? "Registrar gasto" : form === "income" ? "Registrar ingreso" : "Transferencia / retiro"}</h1>
       {form === "expense" ? <ExpenseForm accounts={syntheticAccounts} categories={[{ id: "e2e-food", name: "Alimentación", systemKey: "food", archivedAt: null }]} />
         : form === "income" ? <IncomeForm accounts={syntheticAccounts} />

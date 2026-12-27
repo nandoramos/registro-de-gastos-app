@@ -271,47 +271,47 @@ export function TransferForm({
     }
   }
 
-  if (saved) return <p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-900">Cambios guardados.</p>;
+  if (saved) return <p role="status" className="rounded-xl bg-petrol p-4 text-foreground">Cambios guardados.</p>;
 
   if (registeredId) {
     const label = registeredKind === "conversion" ? isWithdrawal ? "Conversión y retiro registrada" : "Conversión registrada" : isWithdrawal ? "Retiro registrado" : "Transferencia registrada";
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
+      <div className="rounded-2xl border border-line bg-petrol p-6">
         <h2 className="text-xl font-semibold">{label}</h2>
-        <Link href={`/privado/${registeredKind === "conversion" ? "conversiones" : "transferencias"}/${registeredId}`} className="mt-4 inline-flex min-h-12 items-center font-semibold text-emerald-900 underline underline-offset-4">Ver operación</Link>
+        <Link href={`/privado/${registeredKind === "conversion" ? "conversiones" : "transferencias"}/${registeredId}`} className="mt-4 inline-flex min-h-12 items-center font-semibold text-mandarina underline underline-offset-4">Ver operación</Link>
       </div>
     );
   }
 
   if (pendingId && !entry) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
+      <div className="rounded-2xl border border-mandarina bg-surface p-6">
         <h2 className="text-xl font-semibold">Falta completar la operación</h2>
         <ul className="mt-3 list-disc pl-5 text-sm">{issues.map((issue) => <li key={issue}>{(isConversion ? conversionIssueLabel : transferIssueLabel)(issue)}</li>)}</ul>
-        <Link href={`/privado/pendientes/${pendingId}`} className="mt-4 inline-flex min-h-12 items-center font-semibold text-amber-950 underline underline-offset-4">Completar entrada pendiente</Link>
+        <Link href={`/privado/pendientes/${pendingId}`} className="mt-4 inline-flex min-h-12 items-center font-semibold text-mandarina underline underline-offset-4">Completar entrada pendiente</Link>
       </div>
     );
   }
 
   return (
-    <form className="grid gap-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:grid-cols-2" onSubmit={submit}>
-      {issues.length > 0 && <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950 sm:col-span-2"><p className="font-semibold">Falta resolver:</p><ul className="mt-2 list-disc pl-5">{issues.map((issue) => <li key={issue}>{transferIssueLabel(issue)}</li>)}</ul></div>}
-      {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800 sm:col-span-2">{error}</p>}
+    <form className="entry-form grid gap-5 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-2" onSubmit={submit}>
+      {issues.length > 0 && <div className="rounded-xl bg-surface p-4 text-sm text-mandarina sm:col-span-2"><p className="font-semibold">Falta resolver:</p><ul className="mt-2 list-disc pl-5">{issues.map((issue) => <li key={issue}>{transferIssueLabel(issue)}</li>)}</ul></div>}
+      {error && <p role="alert" className="rounded-xl bg-surface p-4 text-danger sm:col-span-2">{error}</p>}
       <label className="text-sm font-medium">Fecha<input type="date" value={operationDate} onChange={(event) => setOperationDate(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
-      <p className="self-end rounded-xl bg-stone-100 px-4 py-3 text-sm">Tipo de operación: <strong>{operationLabel(kind)}</strong></p>
+      <p className="self-end rounded-xl bg-petrol px-4 py-3 text-sm">Tipo de operación: <strong>{operationLabel(kind)}</strong></p>
       <label className="text-sm font-medium sm:col-span-2">Título<input maxLength={120} value={title} onChange={(event) => { setTitleEdited(true); setTitle(event.target.value); }} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
-      <label className="text-sm font-medium">Cuenta de origen<select value={sourceAccountId} onChange={(event) => updateSource(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"><option value="">Elegir cuenta</option>{accounts.filter((account) => account.archivedAt == null && (account.id !== destinationAccountId || account.id === sourceAccountId)).map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
-      <label className="text-sm font-medium">Cuenta de destino<select value={destinationAccountId} onChange={(event) => updateDestination(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"><option value="">Elegir cuenta</option>{destinationOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
+      <label className="text-sm font-medium">Cuenta de origen<select value={sourceAccountId} onChange={(event) => updateSource(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"><option value="">Elegir cuenta</option>{accounts.filter((account) => account.archivedAt == null && (account.id !== destinationAccountId || account.id === sourceAccountId)).map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
+      <label className="text-sm font-medium">Cuenta de destino<select value={destinationAccountId} onChange={(event) => updateDestination(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"><option value="">Elegir cuenta</option>{destinationOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
       <label className="text-sm font-medium">{isConversion || entry ? "Importe debitado" : "Importe"}<input inputMode="decimal" value={sourceAmount} onChange={(event) => { setSourceAmount(event.target.value); if (!entry && !isConversion) setDestinationAmount(event.target.value); if (isConversion) setDestinationConfirmed(false); }} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
       {(isConversion || entry) && <label className="text-sm font-medium">Importe acreditado<input inputMode="decimal" value={destinationAmount} onChange={(event) => { setDestinationAmount(event.target.value); if (isConversion) setDestinationConfirmed(false); }} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>}
       {isConversion && <>
-        <label className="text-sm font-medium">Institución (opcional)<select value={institution} onChange={(event) => setInstitution(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"><option value="">Sin indicar</option><option value="itau">Itaú</option><option value="prex">Prex</option><option value="other">Otra</option></select></label>
+        <label className="text-sm font-medium">Institución (opcional)<select value={institution} onChange={(event) => setInstitution(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"><option value="">Sin indicar</option><option value="itau">Itaú</option><option value="prex">Prex</option><option value="other">Otra</option></select></label>
         {institution === "other" && <label className="text-sm font-medium">Nombre de la institución<input maxLength={120} value={otherInstitutionName} onChange={(event) => setOtherInstitutionName(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>}
         <label className="text-sm font-medium">Cotización de referencia<input inputMode="decimal" value={quote} onChange={(event) => setQuote(event.target.value)} placeholder="1 USD = 40,25 UYU" className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
-        <p className="self-end text-sm text-stone-600">Cotización de {quoteDirection}: {quoteDirection === "compra" ? "al cambiar dólares por pesos" : "al cambiar pesos por dólares"}.</p>
-        <div className="sm:col-span-2"><Button type="button" variant="outline" onClick={calculate}>Calcular acreditación</Button><p className="mt-2 text-sm text-stone-600">La cotización es una ayuda editable. Confirmá el importe realmente acreditado.</p></div>
-        <p className="sm:col-span-2 text-sm text-stone-600">Tipo de cambio efectivo: {effectiveRate ?? "—"}</p>
-        <label className="flex items-center gap-3 rounded-xl bg-stone-100 p-4 text-sm font-medium sm:col-span-2"><input type="checkbox" checked={destinationConfirmed} onChange={(event) => setDestinationConfirmed(event.target.checked)} className="size-5" />Confirmé el importe acreditado real</label>
+        <p className="self-end text-sm text-muted">Cotización de {quoteDirection}: {quoteDirection === "compra" ? "al cambiar dólares por pesos" : "al cambiar pesos por dólares"}.</p>
+        <div className="sm:col-span-2"><Button type="button" variant="outline" onClick={calculate}>Calcular acreditación</Button><p className="mt-2 text-sm text-muted">La cotización es una ayuda editable. Confirmá el importe realmente acreditado.</p></div>
+        <p className="sm:col-span-2 text-sm text-muted">Tipo de cambio efectivo: {effectiveRate ?? "—"}</p>
+        <label className="flex items-center gap-3 rounded-xl bg-petrol p-4 text-sm font-medium sm:col-span-2"><input type="checkbox" checked={destinationConfirmed} onChange={(event) => setDestinationConfirmed(event.target.checked)} className="size-5" />Confirmé el importe acreditado real</label>
       </>}
       <label className="text-sm font-medium sm:col-span-2">Nota (opcional)<textarea maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} rows={3} className="mt-2 w-full rounded-xl border px-4 py-3" /></label>
       <div className="flex flex-wrap items-start gap-3 sm:col-span-2"><Button disabled={pending}>{pending ? "Guardando…" : entry ? "Guardar y registrar" : `Registrar ${isConversion ? isWithdrawal ? "conversión y retiro" : "conversión" : isWithdrawal ? "retiro" : "transferencia"}`}</Button>

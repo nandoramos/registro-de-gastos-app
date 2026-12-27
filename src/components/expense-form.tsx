@@ -95,9 +95,9 @@ export function ExpenseForm({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <form
-        className="grid gap-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:grid-cols-2"
+        className="entry-form grid gap-5 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-2"
         onSubmit={submit}
       >
         <ExpenseFields
@@ -110,11 +110,11 @@ export function ExpenseForm({
         />
         <div className="sm:col-span-2">
           {wouldBeNegative && (
-            <p className="mb-4 text-sm text-amber-900" role="status">
+            <p className="mb-4 text-sm text-mandarina" role="status">
               Este gasto dejará la cuenta con saldo negativo. Podés registrarlo de todas formas.
             </p>
           )}
-          {categoriesReady && fields.categoryId.value && !categoryValid && <p role="alert" className="mb-4 text-sm text-red-800">La categoría elegida ya no está disponible. Elegí otra categoría.</p>}
+          {categoriesReady && fields.categoryId.value && !categoryValid && <p role="alert" className="mb-4 text-sm text-danger">La categoría elegida ya no está disponible. Elegí otra categoría.</p>}
           <div className="flex flex-wrap items-start gap-3">
             <Button disabled={pending || !selectedAccount || !categoryValid}>
               {pending ? "Registrando…" : "Registrar gasto"}
@@ -122,7 +122,7 @@ export function ExpenseForm({
             {!fields.discountEnabled && <SavePendingButton entryType="expense" draft={{ operationDate: fields.operationDate.value, operationTime: fields.operationTime.value, title: fields.title.value, note: fields.note.value, accountId: fields.accountId.value, categoryId: fields.categoryId.value, amount: fields.amount.value, currency: selectedAccount?.currency }} />}
           </div>
           {error && !(categoriesReady && fields.categoryId.value && !categoryValid) && (
-            <p role="alert" className="mt-4 text-sm text-red-800">
+            <p role="alert" className="mt-4 text-sm text-danger">
               {error}
             </p>
           )}
@@ -130,19 +130,19 @@ export function ExpenseForm({
       </form>
 
       <aside className="grid h-fit min-w-0 gap-4">
-        <section className="rounded-2xl border border-stone-200 bg-stone-50 p-6">
+        <section className="rounded-2xl border border-line bg-petrol p-6">
           {created ? (
             <>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-mandarina">
                 Gasto registrado
               </p>
               <h2 className="mt-3 text-xl font-semibold">{created.title}</h2>
-              <p className="mt-2 text-stone-600">
+              <p className="mt-2 text-muted">
                 {formatMoneyAmount(created.currency, created.amount)}
               </p>
               <Link
                 href={"/privado/gastos/" + created.id}
-                className="mt-6 inline-flex min-h-12 items-center text-sm font-semibold text-emerald-900 underline underline-offset-4"
+                className="mt-6 inline-flex min-h-12 items-center text-sm font-semibold text-mandarina underline underline-offset-4"
               >
                 Ver detalle y evidencia
               </Link>
@@ -150,7 +150,7 @@ export function ExpenseForm({
           ) : (
             <>
               <h2 className="font-semibold">Registro directo</h2>
-              <p className="mt-3 text-sm leading-6 text-stone-600">
+              <p className="mt-3 text-sm leading-6 text-muted">
                 Un gasto completo y coherente se registra al guardar. La fecha de
                 carga queda separada de la fecha del gasto.
               </p>

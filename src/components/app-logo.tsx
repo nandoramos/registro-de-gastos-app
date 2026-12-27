@@ -1,12 +1,12 @@
 import Image from "next/image";
 
-export function AppLogo({ width = 216 }: { width?: number }) {
+export function AppLogo({ width = 216, variant = "light" }: { width?: number; variant?: "light" | "dark" }) {
   return (
     <Image
-      src="/registro-de-gastos-logo.png"
-      alt="Registro de Gastos"
+      src={`/brand/logo-${variant}.svg`}
+      alt="Biyuya"
       width={width}
-      height={width / 3}
+      height={Math.round(width * 245 / 680)}
       loading="eager"
       className="app-logo"
     />

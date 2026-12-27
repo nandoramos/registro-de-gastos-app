@@ -31,41 +31,41 @@ export default async function ExpenseDetailPage({
   if (!expense) notFound();
 
   return (
-    <main className="mx-auto min-h-dvh max-w-5xl px-6 py-8 sm:px-12 sm:py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-7">
+    <main className="app-page mx-auto min-h-dvh max-w-5xl px-6 py-8 sm:px-12 sm:py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-7">
         <Link href="/privado" className="font-semibold">
-          Registro de Gastos
+          Biyuya
         </Link>
         <SignOutButton />
       </header>
       <div className="py-10 sm:py-14">
         <Link
           href="/privado/gastos/nuevo"
-          className="text-sm font-semibold text-emerald-900 underline underline-offset-4"
+          className="text-sm font-semibold text-mandarina underline underline-offset-4"
         >
           Registrar otro gasto
         </Link>
-        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
+        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.18em] text-mandarina">
           Gasto registrado
         </p>
         <h1 className="mt-4 text-4xl font-semibold tracking-tight">
           {expense.title}
         </h1>
-        {expense.voidedAt && <p className="mt-3 font-medium text-amber-800">Este movimiento está anulado y no participa en totales.</p>}
+        {expense.voidedAt && <p className="mt-3 font-medium text-mandarina">Este movimiento está anulado y no participa en totales.</p>}
         <div className="mt-6"><MovementStatusActions type="expense" id={expense.id} voided={Boolean(expense.voidedAt)} /></div>
         <p className="mt-4 text-2xl font-semibold">
           <ExpenseAmount amount={expense.amount} amountBeforeDiscount={expense.amountBeforeDiscount} discount={expense.discount} currency={expense.currency} title={expense.title} />
         </p>
 
-        <dl className="mt-10 grid gap-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:grid-cols-2">
+        <dl className="mt-10 grid gap-5 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-2">
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Fecha del gasto
             </dt>
             <dd className="mt-1 font-medium">{expense.operationDate}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Hora
             </dt>
             <dd className="mt-1 font-medium">
@@ -73,20 +73,20 @@ export default async function ExpenseDetailPage({
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Cuenta de origen
             </dt>
             <dd className="mt-1 font-medium">{expense.account.name}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-stone-500">
+            <dt className="text-xs uppercase tracking-wide text-muted">
               Categoría
             </dt>
             <dd className="mt-1 font-medium"><CachedCategoryName userId={access.userId} category={expense.category} /></dd>
           </div>
           {expense.note && (
             <div className="sm:col-span-2">
-              <dt className="text-xs uppercase tracking-wide text-stone-500">
+              <dt className="text-xs uppercase tracking-wide text-muted">
                 Nota
               </dt>
               <dd className="mt-1 whitespace-pre-wrap">{expense.note}</dd>
@@ -96,16 +96,16 @@ export default async function ExpenseDetailPage({
 
         <CachedExpenseEditor userId={access.userId} expense={expense} accounts={accounts} />
 
-        <section className="mt-8 rounded-2xl border border-stone-200 bg-stone-50 p-6">
+        <section className="mt-8 rounded-2xl border border-line bg-petrol p-6">
           <h2 className="text-xl font-semibold">Evidencia y procedencia</h2>
-          <p className="mt-3 text-sm text-stone-600">
+          <p className="mt-3 text-sm text-muted">
             {expense.source.type === "email"
               ? "Texto de email recibido"
               : "Entrada manual recibida"}{" "}
             el {expense.source.receivedAt.toLocaleString("es-UY")}. El contenido
             original se conserva separado del gasto normalizado.
           </p>
-          <pre className="mt-5 overflow-x-auto rounded-xl bg-stone-900 p-4 text-xs leading-5 text-stone-100">
+          <pre className="mt-5 overflow-x-auto rounded-xl bg-petrol p-4 text-xs leading-5 text-foreground">
             {JSON.stringify(expense.source.original, null, 2)}
           </pre>
         </section>

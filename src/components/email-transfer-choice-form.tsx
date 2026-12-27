@@ -50,7 +50,7 @@ export function EmailTransferChoiceForm({
 
   if (saved) {
     return (
-      <div className="rounded-xl bg-emerald-50 p-5">
+      <div className="rounded-xl bg-petrol p-5">
         <p className="font-semibold">Naturaleza guardada</p>
         <Link
           className="mt-3 inline-flex font-semibold underline"
@@ -68,7 +68,7 @@ export function EmailTransferChoiceForm({
         <select
           value={nature}
           onChange={(event) => setNature(event.target.value as typeof nature)}
-          className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+          className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
         >
           <option value="expense">Pago de un gasto</option>
           <option value="own-transfer">Traslado entre cuentas propias</option>
@@ -79,7 +79,7 @@ export function EmailTransferChoiceForm({
         <select
           value={accountId}
           onChange={(event) => setAccountId(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+          className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
         >
           <option value="">Elegir cuenta</option>
           {accounts.map((account) => (
@@ -96,7 +96,7 @@ export function EmailTransferChoiceForm({
             value={categoryId}
             disabled={!categoriesReady}
           onChange={(event) => { setCategoryId(event.target.value); selection.change(); setError(undefined); }}
-            className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"
+            className="mt-2 min-h-12 w-full rounded-xl border bg-surface px-4"
           >
             <option value="">Elegir categoría</option>
             {selection.options.map((category) => (

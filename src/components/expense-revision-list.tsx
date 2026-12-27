@@ -64,7 +64,7 @@ export function ExpenseRevisionList({
 }) {
   if (history.length === 0) {
     return (
-      <p className="mt-3 text-sm text-stone-600">
+      <p className="mt-3 text-sm text-muted">
         Este gasto todavía no tiene correcciones.
       </p>
     );
@@ -75,9 +75,9 @@ export function ExpenseRevisionList({
       {history.map((revision) => (
         <li
           key={revision.id}
-          className="rounded-xl border border-stone-200 p-4"
+          className="rounded-xl border border-line p-4"
         >
-          <p className="text-xs uppercase tracking-wide text-stone-500">
+          <p className="text-xs uppercase tracking-wide text-muted">
             {revision.changedAt.toLocaleString("es-UY")}
           </p>
           <dl className="mt-3 grid gap-2">

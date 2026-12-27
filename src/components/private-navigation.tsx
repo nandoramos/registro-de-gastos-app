@@ -4,6 +4,7 @@ import { NavigationLink as Link } from "@/components/navigation-link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { SignOutButton } from "@/components/auth-buttons";
+import { NavigationIcon } from "@/components/navigation-icon";
 import { AppLogo } from "@/components/app-logo";
 
 const primary = [
@@ -29,14 +30,14 @@ const existing = [
 function Menu({ name, close }: { name: string; close?: () => void }) {
   const pathname = usePathname();
   return <nav aria-label={name} className="private-nav">
-    <Link href="/privado" onClick={close} className="private-brand"><AppLogo /></Link>
+    <Link href="/privado" onClick={close} className="private-brand"><AppLogo variant="dark" /></Link>
     <p className="private-nav-heading">Tu espacio</p>
     <ul className="private-nav-list">
-      {primary.map((item) => <li key={item.label}>{item.href ? <Link loadingTitle={item.label} className="private-nav-link" href={item.href} onClick={close} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link> : <span className="private-nav-unavailable">{item.label}<span>Próximamente</span></span>}</li>)}
+      {primary.map((item) => <li key={item.label}>{item.href ? <Link loadingTitle={item.label} className="private-nav-link" href={item.href} onClick={close} aria-current={pathname === item.href ? "page" : undefined}><NavigationIcon label={item.label} /><span>{item.label}</span></Link> : <span className="private-nav-unavailable">{item.label}<span>Próximamente</span></span>}</li>)}
     </ul>
     <p className="private-nav-heading">Herramientas actuales</p>
     <ul className="private-nav-list">
-      {existing.map((item) => <li key={item.href}><Link loadingTitle={item.label} className="private-nav-link" href={item.href} onClick={close} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link></li>)}
+      {existing.map((item) => <li key={item.href}><Link loadingTitle={item.label} className="private-nav-link" href={item.href} onClick={close} aria-current={pathname === item.href ? "page" : undefined}><NavigationIcon label={item.label} /><span>{item.label}</span></Link></li>)}
     </ul>
     <div className="private-signout"><SignOutButton /></div>
   </nav>;
@@ -52,7 +53,7 @@ export function PrivateNavigation() {
   return <>
     <aside className="private-desktop"><Menu name="Navegación principal" /></aside>
     <div className="private-mobile" onKeyDown={(event) => { if (event.key === "Escape" && open) close(); }}>
-      <header className="private-mobile-header"><AppLogo width={168} /><button ref={toggle} type="button" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button></header>
+      <header className="private-mobile-header"><AppLogo width={168} variant="dark" /><button ref={toggle} type="button" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? "✕" : "☰"}</button></header>
       <div id="mobile-navigation" hidden={!open}><Menu name="Menú móvil" close={close} /></div>
     </div>
   </>;

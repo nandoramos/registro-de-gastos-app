@@ -157,19 +157,19 @@ export function AccountsManager({
 
   return (
     <>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-labelledby="accounts-title">
           <h2 id="accounts-title" className="text-xl font-semibold">Tus cuentas</h2>
           {accounts.length === 0 ? (
-            <p className="mt-6 rounded-2xl border border-dashed border-stone-300 p-6 text-sm text-stone-600">Todavía no agregaste cuentas.</p>
+            <p className="mt-6 rounded-2xl border border-dashed border-line p-6 text-sm text-muted">Todavía no agregaste cuentas.</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {accounts.filter((account) => showArchived || !account.archivedAt).map((account) => (
-                <li key={account.id} className="rounded-xl border border-stone-200 bg-white p-3">
+                <li key={account.id} className="rounded-xl border border-line bg-surface p-3">
                   {editingId === account.id ? (
                     <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(event) => rename(event, account)}>
                       <label className="sr-only" htmlFor={`rename-${account.id}`}>Nuevo nombre</label>
-                      <input id={`rename-${account.id}`} className="min-h-12 min-w-0 flex-1 rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" value={editingName} maxLength={80} required onChange={(event) => setEditingName(event.target.value)} />
+                      <input id={`rename-${account.id}`} className="min-h-12 min-w-0 flex-1 rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3" value={editingName} maxLength={80} required onChange={(event) => setEditingName(event.target.value)} />
                       <Button disabled={pending}>Guardar</Button>
                       <Button type="button" variant="outline" disabled={pending} onClick={() => setEditingId(undefined)}>Cancelar</Button>
                     </form>
@@ -177,11 +177,11 @@ export function AccountsManager({
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{account.name}</p>
-                        <p className="mt-0.5 text-xs text-stone-600">{account.kind === "bank" ? "Cuenta bancaria" : "Efectivo"} · {account.currency}</p>
+                        <p className="mt-0.5 text-xs text-muted">{account.kind === "bank" ? "Cuenta bancaria" : "Efectivo"} · {account.currency}</p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         {account.openingBalance != null && <p aria-label={`Saldo de ${account.name}`} className="whitespace-nowrap text-sm font-medium tabular-nums">Saldo: {formatMoneyAmount(account.currency, account.balance ?? account.openingBalance)}</p>}
-                        <Link href={`/privado/historial?accountId=${encodeURIComponent(account.id)}&includeHouse=true`} aria-label={`Ver movimientos de ${account.name}`} title={`Ver movimientos de ${account.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">
+                        <Link href={`/privado/historial?accountId=${encodeURIComponent(account.id)}&includeHouse=true`} aria-label={`Ver movimientos de ${account.name}`} title={`Ver movimientos de ${account.name}`} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-petrol focus-visible:outline focus-visible:outline-2 focus-visible:outline-mandarina">
                           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
                         </Link>
                       </div>
@@ -198,21 +198,21 @@ export function AccountsManager({
               ))}
             </ul>
           )}
-          <label className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm text-stone-600"><input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Mostrar archivadas</label>
+          <label className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm text-muted"><input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} /> Mostrar archivadas</label>
         </section>
 
-        <aside aria-labelledby="accounts-summary-title" className="h-fit rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <aside aria-labelledby="accounts-summary-title" className="h-fit rounded-2xl border border-line bg-surface p-5">
           <h2 id="accounts-summary-title" className="text-lg font-semibold">Resumen de saldos</h2>
-          {totalIncomplete && <p className="mt-3 text-sm text-amber-800">El total general está incompleto: hay cuentas sin saldo inicial.</p>}
+          {totalIncomplete && <p className="mt-3 text-sm text-mandarina">El total general está incompleto: hay cuentas sin saldo inicial.</p>}
           <dl className="mt-4 space-y-3 text-sm">
-            <div className="flex items-center justify-between gap-4"><dt className="text-stone-600">Total UYU:</dt><dd className="font-semibold tabular-nums">{formatMoneyAmount("UYU", decimalCents(totalUyuCents))}</dd></div>
-            <div className="flex items-center justify-between gap-4"><dt className="text-stone-600">Total USD:</dt><dd className="font-semibold tabular-nums">{formatMoneyAmount("USD", decimalCents(totalUsdCents))}</dd></div>
-            <div className="border-t border-stone-200 pt-3"><div className="flex items-center justify-between gap-4"><dt className="font-medium">Total estimado en USD:</dt><dd className="text-base font-semibold tabular-nums">{totalUsdEstimate === undefined ? "Incompleto" : formatMoneyAmount("USD", totalUsdEstimate)}</dd></div><p className="mt-1 text-xs text-stone-500">Al tipo de venta: {quoteSettings.sellRate.replace(".", ",")} UYU/USD</p></div>
+            <div className="flex items-center justify-between gap-4"><dt className="text-muted">Total UYU:</dt><dd className="font-semibold tabular-nums">{formatMoneyAmount("UYU", decimalCents(totalUyuCents))}</dd></div>
+            <div className="flex items-center justify-between gap-4"><dt className="text-muted">Total USD:</dt><dd className="font-semibold tabular-nums">{formatMoneyAmount("USD", decimalCents(totalUsdCents))}</dd></div>
+            <div className="border-t border-line pt-3"><div className="flex items-center justify-between gap-4"><dt className="font-medium">Total estimado en USD:</dt><dd className="text-base font-semibold tabular-nums">{totalUsdEstimate === undefined ? "Incompleto" : formatMoneyAmount("USD", totalUsdEstimate)}</dd></div><p className="mt-1 text-xs text-muted">Al tipo de venta: {quoteSettings.sellRate.replace(".", ",")} UYU/USD</p></div>
           </dl>
         </aside>
       </div>
 
-      <section aria-labelledby="new-account-title" className="mt-8 max-w-3xl rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <section aria-labelledby="new-account-title" className="mt-8 max-w-3xl rounded-2xl border border-line bg-surface p-5">
         <h2 id="new-account-title" className="text-xl font-semibold">
           Agregar cuenta
         </h2>
@@ -222,7 +222,7 @@ export function AccountsManager({
           <label className="block text-sm font-medium">
             Nombre
             <input
-              className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+              className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
               value={name}
               maxLength={80}
               required
@@ -233,7 +233,7 @@ export function AccountsManager({
           <label className="block text-sm font-medium">
             Tipo
             <select
-              className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none"
+              className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 bg-surface px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
               value={kind}
               onChange={(event) => setKind(event.target.value as AccountKind)}
             >
@@ -244,7 +244,7 @@ export function AccountsManager({
           <label className="block text-sm font-medium">
             Moneda
             <select
-              className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none"
+              className="mt-2 min-h-12 w-full rounded-xl border border-ice/60 bg-surface px-4 focus:border-mandarina focus-visible:outline-3 focus-visible:outline-mandarina focus-visible:outline-offset-3"
               value={currency}
               onChange={(event) =>
                 setCurrency(event.target.value as AccountCurrency)
@@ -264,7 +264,7 @@ export function AccountsManager({
             {pending ? "Guardando…" : "Agregar cuenta"}
           </Button>
           {error && (
-            <p role="alert" className="text-sm text-red-800">
+            <p role="alert" className="text-sm text-danger">
               {error}
             </p>
           )}

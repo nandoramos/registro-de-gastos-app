@@ -102,7 +102,7 @@ export function ExpenseEditForm({
 
   return (
     <form
-      className="mt-8 grid gap-5 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:grid-cols-2"
+      className="entry-form mt-8 grid gap-5 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-2"
       onSubmit={submit}
     >
       <ExpenseFields
@@ -115,16 +115,16 @@ export function ExpenseEditForm({
       />
       <div className="sm:col-span-2">
         {wouldBeNegative && (
-          <p role="status" className="mb-4 text-sm text-amber-900">
+          <p role="status" className="mb-4 text-sm text-mandarina">
             Este cambio dejará la cuenta con saldo negativo. Podés guardarlo de todas formas.
           </p>
         )}
-        {category.invalid && <p role="alert" className="mb-4 text-sm text-red-800">La categoría elegida ya no está disponible. Elegí otra categoría.</p>}
+        {category.invalid && <p role="alert" className="mb-4 text-sm text-danger">La categoría elegida ya no está disponible. Elegí otra categoría.</p>}
         <Button disabled={pending || !selectedAccount || !category.valid}>
           {pending ? "Guardando…" : "Guardar cambios"}
         </Button>
         {saved && (
-          <div role="status" className="mt-4 text-sm text-emerald-800">
+          <div role="status" className="mt-4 text-sm text-mandarina">
             <p>
               Cambios guardados. La evidencia original fue conservada.
             </p>
@@ -138,7 +138,7 @@ export function ExpenseEditForm({
           </div>
         )}
         {error && !category.invalid && (
-          <p role="alert" className="mt-4 text-sm text-red-800">
+          <p role="alert" className="mt-4 text-sm text-danger">
             {error}
           </p>
         )}
