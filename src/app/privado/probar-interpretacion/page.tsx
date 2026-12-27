@@ -11,7 +11,7 @@ export default async function TryInterpretationPage() {
     <main className="mx-auto min-h-dvh max-w-6xl px-6 py-8 sm:px-12 sm:py-12">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-7">
         <Link href="/privado" className="font-semibold">
-          Registro de Gastos
+          Biyuya
         </Link>
         <SignOutButton />
       </header>
