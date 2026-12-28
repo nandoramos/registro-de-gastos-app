@@ -4,7 +4,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountView } from "@/modules/accounts/domain";
 import { preferredAccountId } from "@/modules/accounts/defaults";
 import type { CategoryView } from "@/modules/categories/domain";
-import { resolveExpenseAmounts, type ExpenseAmounts } from "@/modules/expenses/amounts";
+import { resolveExpenseAmounts } from "@/modules/expenses/amounts";
 import { normalizeMoneyAmount } from "@/modules/money/decimal";
 
 export const expenseErrorMessages: Record<string, string> = {
@@ -28,9 +28,21 @@ type TextField = {
   set: Dispatch<SetStateAction<string>>;
 };
 
-function discountFromForm(value: string): string {
-  const magnitude = normalizeMoneyAmount(value);
-  return magnitude ? `-${magnitude}` : value;
+function suggestedDiscount(original: string): string {
+  const normalized = normalizeMoneyAmount(original);
+  if (!normalized) return "0.00";
+  const cents = BigInt(normalized.replace(".", ""));
+  // Two VAT percentage points on a 22%-VAT inclusive price.
+  const discountCents = (cents * 2n + 61n) / 122n;
+  return (Number(discountCents) / 100).toFixed(2);
+}
+
+function netAmount(original: string, discount: string): string {
+  const base = normalizeMoneyAmount(original);
+  const reduction = normalizeMoneyAmount(discount);
+  if (!base || !reduction) return "";
+  const cents = BigInt(base.replace(".", "")) - BigInt(reduction.replace(".", ""));
+  return cents >= 0n ? (Number(cents) / 100).toFixed(2) : "";
 }
 
 export type ExpenseFieldsState = {
@@ -45,7 +57,7 @@ export type ExpenseFieldsState = {
   discount: TextField;
   discountEnabled: boolean;
   toggleDiscount: () => void;
-  calculateMissingAmount: () => void;
+
 };
 
 type InitialExpenseFields = {
@@ -100,214 +112,70 @@ export function useExpenseFields(
   const [categoryChoice, setCategoryChoice] = useState(initial.categoryId);
   const categoryId = categoryChoice ?? defaultCategoryId;
   const setCategoryId: Dispatch<SetStateAction<string>> = value => setCategoryChoice(previous => typeof value === "function" ? value(previous ?? defaultCategoryId) : value);
-  const [amount, setAmount] = useState(initial.amount ?? "");
-  const [amountBeforeDiscount, setAmountBeforeDiscount] = useState(initial.amountBeforeDiscount ?? "");
-  const [discount, setDiscount] = useState(initial.discount ?? "");
-  const [calculatedField, setCalculatedField] = useState<keyof ExpenseAmounts>();
-  const [discountEnabled, setDiscountEnabled] = useState(Boolean(initial.discount && initial.discount !== "0.00" && initial.discount !== "0"));
-  const selectedAccount = accounts.find((account) => account.id === accountId);
-  const amounts = resolveExpenseAmounts({ amount, amountBeforeDiscount, discount: discountFromForm(discount) });
+  const [original, setOriginal] = useState(initial.amountBeforeDiscount ?? initial.amount ?? "");
+  const [discount, setDiscount] = useState(
+    initial.discount ? initial.discount.replace(/^-/, "") : "0.00",
+  );
+  const [discountEnabled, setDiscountEnabled] = useState(
+    Boolean(initial.discount && Number(initial.discount.replace(",", ".")) !== 0),
+  );
+  const [discountEdited, setDiscountEdited] = useState(false);
+  const selectedAccount = accounts.find(account => account.id === accountId);
+  const amount = discountEnabled ? netAmount(original, discount) : original;
+  const amounts = resolveExpenseAmounts({
+    amount,
+    amountBeforeDiscount: original,
+    discount: discountEnabled ? (Number(discount.replace(",", ".")) === 0 ? "0.00" : `-${discount}`) : "0.00",
+  });
 
-  function editAmount(field: keyof ExpenseAmounts, setter: Dispatch<SetStateAction<string>>): Dispatch<SetStateAction<string>> {
-    return value => {
-      if (calculatedField === field) setCalculatedField(undefined);
-      setter(value);
-    };
-  }
-
+  const setOriginalAmount: Dispatch<SetStateAction<string>> = value => {
+    setOriginal(previous => {
+      const next = typeof value === "function" ? value(previous) : value;
+      if (discountEnabled && !discountEdited) setDiscount(suggestedDiscount(next));
+      return next;
+    });
+  };
+  const setDiscountAmount: Dispatch<SetStateAction<string>> = value => {
+    setDiscountEdited(true);
+    setDiscount(previous => typeof value === "function" ? value(previous) : value);
+  };
   function resetDiscount() {
     setDiscountEnabled(false);
-    setAmountBeforeDiscount("");
-    setDiscount("");
-    setCalculatedField(undefined);
+    setDiscount("0.00");
+    setDiscountEdited(false);
   }
   function toggleDiscount() {
-    if (discountEnabled) resetDiscount();
-    else { setDiscountEnabled(true); setAmountBeforeDiscount(""); setDiscount(""); setCalculatedField(undefined); }
-  }
-  function calculateMissingAmount() {
-    if (!discountEnabled) return;
-    const signedDiscount = discountFromForm(discount);
-    if (signedDiscount !== discount) setDiscount(signedDiscount);
-    const values = { amount, amountBeforeDiscount, discount: signedDiscount };
-    const keys = Object.keys(values) as (keyof ExpenseAmounts)[];
-    const empty = keys.filter(key => values[key].trim() === "");
-    const target = empty.length === 1 ? empty[0] : empty.length === 0 ? calculatedField : undefined;
-    if (!target) return;
-    const resolved = resolveExpenseAmounts({ ...values, [target]: "" });
-    if (!resolved.ok) return;
-    const setters = { amount: setAmount, amountBeforeDiscount: setAmountBeforeDiscount, discount: setDiscount };
-    setters[target](resolved.value[target]);
-    setCalculatedField(target);
+    if (discountEnabled) {
+      resetDiscount();
+    } else {
+      setDiscountEnabled(true);
+      setDiscount(suggestedDiscount(original));
+      setDiscountEdited(false);
+    }
   }
 
-  return {
-    fields: {
-      operationDate: { value: operationDate, set: setOperationDate },
-      operationTime: { value: operationTime, set: setOperationTime },
-      title: { value: title, set: setTitle },
-      note: { value: note, set: setNote },
-      accountId: { value: accountId, set: setAccountId },
-      categoryId: { value: categoryId, set: setCategoryId },
-      amount: { value: amount, set: editAmount("amount", setAmount) },
-      amountBeforeDiscount: { value: amountBeforeDiscount, set: editAmount("amountBeforeDiscount", setAmountBeforeDiscount) },
-      discount: { value: discount, set: editAmount("discount", setDiscount) },
-      discountEnabled,
-      toggleDiscount,
-      calculateMissingAmount,
-    } satisfies ExpenseFieldsState,
-    selectedAccount,
-    resetCategory: () => setCategoryChoice(undefined),
-    resetDiscount,
-    amountError: discountEnabled && !amounts.ok ? amounts.error : undefined,
+      amount: { value: original, set: setOriginalAmount },
+      amountBeforeDiscount: { value: original, set: setOriginalAmount },
+      discount: { value: discount, set: setDiscountAmount },
     input: selectedAccount
       ? {
-          operationDate,
-          operationTime,
-          title,
-          note,
-          accountId,
-          categoryId,
+          operationDate, operationTime, title, note, accountId, categoryId,
           amount,
-          ...(discountEnabled
-            ? amounts.ok ? amounts.value : { amountBeforeDiscount, discount }
-            : { amountBeforeDiscount: amount, discount: "0.00" }),
+          amountBeforeDiscount: original,
+          discount: discountEnabled ? (Number(discount.replace(",", ".")) === 0 ? "0.00" : `-${discount}`) : "0.00",
           currency: selectedAccount.currency,
         }
-      : undefined,
-  };
-}
-
-export function ExpenseFields({
-  fields,
-  accounts,
-  categories,
-  allowRetainedArchivedCategory = true,
-  categoriesReady = true,
-  retainedCategoryId,
-  onCategoryChange,
-}: {
-  fields: ExpenseFieldsState;
-  accounts: AccountView[];
-  categories: CategoryView[];
-  allowRetainedArchivedCategory?: boolean;
-  categoriesReady?: boolean;
-  retainedCategoryId?: string;
-  onCategoryChange?: () => void;
-}) {
-  const selectedAccount = accounts.find(
-    (account) => account.id === fields.accountId.value,
-  );
-
-  return (
-    <>
-      <label className="block text-sm font-medium">
-        Fecha
-        <input
-          type="date"
-          required
-          value={fields.operationDate.value}
-          onChange={(event) => fields.operationDate.set(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
-        />
-      </label>
-      <label className="block text-sm font-medium">
-        Hora (opcional)
-        <input
-          type="time"
-          value={fields.operationTime.value}
-          onChange={(event) => fields.operationTime.set(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
-        />
-      </label>
-      <label className="block text-sm font-medium sm:col-span-2">
-        Título
-        <input
-          required
-          maxLength={120}
-          value={fields.title.value}
-          onChange={(event) => fields.title.set(event.target.value)}
-          placeholder="Ej. Compra en supermercado"
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
-        />
-      </label>
-      <label className="block text-sm font-medium">
-        Cuenta de origen
-        <select
-          required
-          value={fields.accountId.value}
-          onChange={(event) => fields.accountId.set(event.target.value)}
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none"
-        >
-          <option value="">Seleccioná una cuenta</option>
-          {accounts.map((account) => (
-            <option key={account.id} value={account.id} disabled={Boolean(account.archivedAt) && account.id !== fields.accountId.value}>
-              {account.name} · {account.currency}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block text-sm font-medium">
-        Categoría
-        <select
-          required
-          disabled={!categoriesReady}
-          value={fields.categoryId.value}
-          onChange={(event) => { fields.categoryId.set(event.target.value); onCategoryChange?.(); }}
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none"
-        >
-          <option value="">Elegí una categoría</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id} disabled={Boolean(category.archivedAt) && (!allowRetainedArchivedCategory || category.id !== (retainedCategoryId ?? fields.categoryId.value))}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="block text-sm font-medium">
-        Importe
-        <input
-          required
-          inputMode="decimal"
-          value={fields.amount.value}
-          onChange={(event) => fields.amount.set(event.target.value)}
-          onBlur={fields.calculateMissingAmount}
-          placeholder="0,00"
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
-        />
-      </label>
-      <div className="self-end rounded-xl bg-stone-100 px-4 py-3 text-sm">
-        Moneda de la cuenta
-        <output className="ml-2 font-semibold">
-          {selectedAccount?.currency ?? "—"}
-        </output>
-      </div>
-      <div className="sm:col-span-2">
-        <button type="button" onClick={fields.toggleDiscount} className="min-h-10 text-sm font-semibold text-emerald-900 underline underline-offset-4">
-          {fields.discountEnabled ? "Quitar descuento" : "Agregar descuento"}
-        </button>
-        {fields.discountEnabled && <p className="mt-1 text-sm text-stone-600">Completá dos campos: el tercero se calcula al salir del campo. Podés ingresar el descuento con o sin signo menos; se resta del importe sin descuento.</p>}
-      </div>
-      {fields.discountEnabled && <>
-        <label className="block text-sm font-medium">
-          Importe sin descuento
-          <input inputMode="decimal" value={fields.amountBeforeDiscount.value} onChange={event => fields.amountBeforeDiscount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+      : undefined,      <div className="sm:col-span-2">
+        <label className="inline-flex min-h-10 items-center gap-3 text-sm font-medium">
+          <input type="checkbox" checked={fields.discountEnabled} onChange={fields.toggleDiscount} className="h-5 w-5 accent-emerald-800" />
+          Con descuento
         </label>
-        <label className="block text-sm font-medium">
+      </div>
+      {fields.discountEnabled && (
+        <label className="block text-sm font-medium sm:col-span-2">
           Descuento
-          <input value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="-0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+          <input inputMode="decimal" value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+          <span className="mt-1 block text-xs text-stone-600">Devolución estimada de IVA (22%). Podés editarla o dejarla en 0.</span>
         </label>
-      </>}
-      <label className="block text-sm font-medium sm:col-span-2">
-        Nota (opcional)
-        <textarea
-          maxLength={1000}
-          value={fields.note.value}
-          onChange={(event) => fields.note.set(event.target.value)}
-          rows={3}
-          className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 focus:border-emerald-800 focus:outline-none"
-        />
-      </label>
-    </>
-  );
-}
+      )}
+
