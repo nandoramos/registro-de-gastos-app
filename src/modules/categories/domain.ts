@@ -29,17 +29,20 @@ export type CategoryView = {
   name: string;
   systemKey: InitialCategoryKey | null;
   archivedAt?: Date | null;
+  isExtra?: boolean;
 };
 
 export function validateCategoryName(
   input: unknown,
 ):
-  { ok: true; value: { name: string } } | { ok: false; error: "INVALID_NAME" } {
+  { ok: true; value: { name: string; isExtra?: boolean } } | { ok: false; error: "INVALID_NAME" } {
   const value = typeof input === "object" && input !== null ? input : {};
   const name =
     "name" in value && typeof value.name === "string" ? value.name.trim() : "";
   if (name.length === 0 || name.length > 80) {
     return { ok: false, error: "INVALID_NAME" };
   }
-  return { ok: true, value: { name } };
+  const isExtra = "isExtra" in value ? value.isExtra : undefined;
+  if (isExtra !== undefined && typeof isExtra !== "boolean") return { ok: false, error: "INVALID_NAME" };
+  return { ok: true, value: { name, ...(isExtra === undefined ? {} : { isExtra }) } };
 }
