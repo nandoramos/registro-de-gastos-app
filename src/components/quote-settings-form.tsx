@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeMoneyInput } from "@/modules/money/decimal";
+
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -48,11 +50,11 @@ export function QuoteSettingsForm({ initialSettings }: { initialSettings: QuoteS
       <p className="text-sm leading-6 text-stone-600">Las cotizaciones se expresan en pesos uruguayos por dólar y sirven para sugerir conversiones y estimar el saldo total en USD.</p>
       <label className="text-sm font-medium">
         Cotización de compra (UYU por USD)
-        <input aria-label="Cotización de compra" inputMode="decimal" value={buyRate} onChange={(event) => { setBuyRate(event.target.value); setSaved(false); }} required className="mt-2 min-h-12 w-full rounded-xl border px-4" />
+        <input aria-label="Cotización de compra" inputMode="decimal" value={buyRate} onChange={(event) => { setBuyRate(normalizeMoneyInput(event.target.value)); setSaved(false); }} required className="mt-2 min-h-12 w-full rounded-xl border px-4" />
       </label>
       <label className="text-sm font-medium">
         Cotización de venta (UYU por USD)
-        <input aria-label="Cotización de venta" inputMode="decimal" value={sellRate} onChange={(event) => { setSellRate(event.target.value); setSaved(false); }} required className="mt-2 min-h-12 w-full rounded-xl border px-4" />
+        <input aria-label="Cotización de venta" inputMode="decimal" value={sellRate} onChange={(event) => { setSellRate(normalizeMoneyInput(event.target.value)); setSaved(false); }} required className="mt-2 min-h-12 w-full rounded-xl border px-4" />
       </label>
       {validation.ok && validation.value.sellBelowBuy && <p role="note" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-950">La cotización de venta es menor que la de compra. Revisá los valores; podés guardarlos igualmente.</p>}
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-900">{error}</p>}
