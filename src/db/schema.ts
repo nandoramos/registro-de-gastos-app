@@ -198,6 +198,7 @@ export const expenseCategory = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     systemKey: text("system_key").$type<InitialCategoryKey>(),
+    isExtra: boolean("is_extra").notNull().default(false),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
