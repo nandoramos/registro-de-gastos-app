@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeMoneyInput } from "@/modules/money/decimal";
+
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import type { AccountView } from "@/modules/accounts/domain";
@@ -170,7 +172,7 @@ export function PendingEntryForm({
         <input
           inputMode="decimal"
           value={amount}
-          onChange={(event) => setAmount(event.target.value)}
+          onChange={(event) => setAmount(normalizeMoneyInput(event.target.value))}
           className="mt-2 min-h-12 w-full rounded-xl border px-4"
         />
       </label>
