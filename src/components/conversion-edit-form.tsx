@@ -1,4 +1,6 @@
 "use client";
+
+import { normalizeMoneyInput } from "@/modules/money/decimal";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { AccountView } from "@/modules/accounts/domain";
@@ -18,9 +20,9 @@ export function ConversionEditForm({ conversion, accounts, onSaved }: { conversi
     <label className="grid gap-2 text-sm font-medium">Fecha<input required type="date" value={input.operationDate} onChange={(e) => setInput({ ...input, operationDate: e.target.value })} className="min-h-12 rounded-lg border px-3" /></label>
     <label className="grid gap-2 text-sm font-medium">Detalle<input required maxLength={120} value={input.title} onChange={(e) => setInput({ ...input, title: e.target.value })} className="min-h-12 rounded-lg border px-3" /></label>
     <label className="grid gap-2 text-sm font-medium">Cuenta de origen<select value={input.sourceAccountId} onChange={(e) => setInput({ ...input, sourceAccountId: e.target.value })} className="min-h-12 rounded-lg border px-3">{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
-    <label className="grid gap-2 text-sm font-medium">Importe de origen<input required inputMode="decimal" value={input.sourceAmount} onChange={(e) => setInput({ ...input, sourceAmount: e.target.value })} className="min-h-12 rounded-lg border px-3" /></label>
+    <label className="grid gap-2 text-sm font-medium">Importe de origen<input required inputMode="decimal" value={input.sourceAmount} onChange={(e) => setInput({ ...input, sourceAmount: normalizeMoneyInput(e.target.value) })} className="min-h-12 rounded-lg border px-3" /></label>
     <label className="grid gap-2 text-sm font-medium">Cuenta de destino<select value={input.destinationAccountId} onChange={(e) => setInput({ ...input, destinationAccountId: e.target.value })} className="min-h-12 rounded-lg border px-3">{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
-    <label className="grid gap-2 text-sm font-medium">Importe de destino<input required inputMode="decimal" value={input.destinationAmount} onChange={(e) => setInput({ ...input, destinationAmount: e.target.value })} className="min-h-12 rounded-lg border px-3" /></label>
+    <label className="grid gap-2 text-sm font-medium">Importe de destino<input required inputMode="decimal" value={input.destinationAmount} onChange={(e) => setInput({ ...input, destinationAmount: normalizeMoneyInput(e.target.value) })} className="min-h-12 rounded-lg border px-3" /></label>
     <p className="sm:col-span-2 text-sm text-stone-600">Tipo de cambio efectivo: {rate ? `${rate.split(".")[0]},${rate.split(".")[1]?.slice(0, 2)} UYU por USD` : "—"}</p>
     <label className="grid gap-2 text-sm font-medium">Institución<select value={input.institutionKind} onChange={(e) => setInput({ ...input, institutionKind: e.target.value })} className="min-h-12 rounded-lg border px-3"><option value="">Sin indicar</option><option value="itau">Itaú</option><option value="prex">Prex</option><option value="other">Otra</option></select></label>
     {input.institutionKind === "other" && <label className="grid gap-2 text-sm font-medium">Nombre de la institución<input required maxLength={120} value={input.institutionName} onChange={(e) => setInput({ ...input, institutionName: e.target.value })} className="min-h-12 rounded-lg border px-3" /></label>}
