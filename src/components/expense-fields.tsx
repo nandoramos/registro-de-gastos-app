@@ -325,3 +325,16 @@ export function ExpenseFields({
 
 
 
+      <label className="block text-sm font-medium sm:col-span-2">
+        Nota (opcional)
+        <textarea
+          maxLength={1000}
+          value={fields.note.value}
+          onChange={(event) => fields.note.set(event.target.value)}
+          rows={3}
+          className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 focus:border-emerald-800 focus:outline-none"
+        />
+      </label>
+    </>
+  );
+}
