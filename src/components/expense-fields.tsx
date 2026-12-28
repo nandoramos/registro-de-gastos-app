@@ -160,24 +160,164 @@ export function useExpenseFields(
       note: { value: note, set: setNote },
       accountId: { value: accountId, set: setAccountId },
       categoryId: { value: categoryId, set: setCategoryId },
+  return {
+    fields: {
+      operationDate: { value: operationDate, set: setOperationDate },
+      operationTime: { value: operationTime, set: setOperationTime },
+      title: { value: title, set: setTitle },
+      note: { value: note, set: setNote },
+      accountId: { value: accountId, set: setAccountId },
+      categoryId: { value: categoryId, set: setCategoryId },
       amount: { value: original, set: setOriginalAmount },
       amountBeforeDiscount: { value: original, set: setOriginalAmount },
       discount: { value: discount, set: setDiscountAmount },
-      discountEnabled,
-      toggleDiscount,
-      calculateMissingAmount,
+      discountEnabled, toggleDiscount,
     } satisfies ExpenseFieldsState,
     selectedAccount,
     resetCategory: () => setCategoryChoice(undefined),
     resetDiscount,
     amountError: discountEnabled && !amounts.ok ? amounts.error : undefined,
-    input: selectedAccount
-      ? {
-          operationDate, operationTime, title, note, accountId, categoryId,
-          amount, amountBeforeDiscount: original, discount: signedDiscount,
-          currency: selectedAccount.currency,
-        }
-      : undefined,      <div className="sm:col-span-2">
+    input: selectedAccount ? {
+      operationDate, operationTime, title, note, accountId, categoryId,
+      amount, amountBeforeDiscount: original, discount: signedDiscount,
+      currency: selectedAccount.currency,
+    } : undefined,
+  };
+}
+
+export function ExpenseFields({
+  fields,
+  accounts,
+  categories,
+  allowRetainedArchivedCategory = true,
+  categoriesReady = true,
+  retainedCategoryId,
+  onCategoryChange,
+}: {
+  fields: ExpenseFieldsState;
+  accounts: AccountView[];
+  categories: CategoryView[];
+  allowRetainedArchivedCategory?: boolean;
+  categoriesReady?: boolean;
+  retainedCategoryId?: string;
+  onCategoryChange?: () => void;
+}) {
+  const selectedAccount = accounts.find(
+    (account) => account.id === fields.accountId.value,
+  );
+
+  return (
+    <>
+      <label className="block text-sm font-medium">
+        Fecha
+        <input
+          type="date"
+          required
+          value={fields.operationDate.value}
+          onChange={(event) => fields.operationDate.set(event.target.value)}
+          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+        />
+      </label>
+      <label className="block text-sm font-medium">
+        Hora (opcional)
+        <input
+          type="time"
+          value={fields.operationTime.value}
+          onChange={(event) => fields.operationTime.set(event.target.value)}
+          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+        />
+      </label>
+      <label className="block text-sm font-medium sm:col-span-2">
+        Título
+        <input
+          required
+          maxLength={120}
+          value={fields.title.value}
+          onChange={(event) => fields.title.set(event.target.value)}
+          placeholder="Ej. Compra en supermercado"
+          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+        />
+      </label>
+      <label className="block text-sm font-medium">
+        Cuenta de origen
+        <select
+          required
+          value={fields.accountId.value}
+          onChange={(event) => fields.accountId.set(event.target.value)}
+          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none"
+        >
+          <option value="">Seleccioná una cuenta</option>
+          {accounts.map((account) => (
+            <option key={account.id} value={account.id} disabled={Boolean(account.archivedAt) && account.id !== fields.accountId.value}>
+              {account.name} · {account.currency}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block text-sm font-medium">
+        Categoría
+        <select
+          required
+          disabled={!categoriesReady}
+          value={fields.categoryId.value}
+          onChange={(event) => { fields.categoryId.set(event.target.value); onCategoryChange?.(); }}
+          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 focus:border-emerald-800 focus:outline-none"
+        >
+          <option value="">Elegí una categoría</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id} disabled={Boolean(category.archivedAt) && (!allowRetainedArchivedCategory || category.id !== (retainedCategoryId ?? fields.categoryId.value))}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block text-sm font-medium">
+        Importe
+        <input
+          required
+          inputMode="decimal"
+          value={fields.amount.value}
+          onChange={(event) => fields.amount.set(event.target.value)}
+          
+          placeholder="0,00"
+          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
+        />
+      </label>
+      <div className="self-end rounded-xl bg-stone-100 px-4 py-3 text-sm">
+        Moneda de la cuenta
+        <output className="ml-2 font-semibold">
+          {selectedAccount?.currency ?? "—"}
+        </output>
+      </div>
+      <div className="sm:col-span-2">
+        <button type="button" onClick={fields.toggleDiscount} className="min-h-10 text-sm font-semibold text-emerald-900 underline underline-offset-4">
+          {fields.discountEnabled ? "Quitar descuento" : "Agregar descuento"}
+        </button>
+        {fields.discountEnabled && <p className="mt-1 text-sm text-stone-600">Completá dos campos: el tercero se calcula al salir del campo. Podés ingresar el descuento con o sin signo menos; se resta del importe sin descuento.</p>}
+      </div>
+      {fields.discountEnabled && <>
+        <label className="block text-sm font-medium">
+          Importe sin descuento
+          <input inputMode="decimal" value={fields.amountBeforeDiscount.value} onChange={event => fields.amountBeforeDiscount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+        </label>
+        <label className="block text-sm font-medium">
+          Descuento
+          <input value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="-0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+        </label>
+      </>}
+      <label className="block text-sm font-medium sm:col-span-2">
+        Nota (opcional)
+        <textarea
+          maxLength={1000}
+          value={fields.note.value}
+          onChange={(event) => fields.note.set(event.target.value)}
+          rows={3}
+          className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 focus:border-emerald-800 focus:outline-none"
+        />
+      </label>
+    </>
+  );
+}      <div className="sm:col-span-2">
         <label className="inline-flex min-h-10 items-center gap-3 text-sm font-medium">
           <input type="checkbox" checked={fields.discountEnabled} onChange={fields.toggleDiscount} className="h-5 w-5 accent-emerald-800" />
           Con descuento
