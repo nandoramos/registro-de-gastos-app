@@ -36,6 +36,8 @@ export function CategoriesManager({
     if (!providedCategories) setCategories(current => [...current.filter(item => item.id !== category.id), category].sort((a, b) => a.name.localeCompare(b.name, "es")));
   }
   const [name, setName] = useState("");
+  const [newIsExtra, setNewIsExtra] = useState(false);
+  const [editingIsExtra, setEditingIsExtra] = useState(false);
   const [editingId, setEditingId] = useState<string>();
   const [editingName, setEditingName] = useState("");
   const [pending, setPending] = useState(false);
@@ -50,10 +52,11 @@ export function CategoriesManager({
       const body = await saveCategory("/api/categories", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, isExtra: newIsExtra }),
       });
       accept(body);
       setName("");
+      setNewIsExtra(false);
     } catch (caught) {
       setError(message(caught instanceof Error ? caught.message : undefined));
     } finally {
@@ -69,7 +72,7 @@ export function CategoriesManager({
       const body = await saveCategory(`/api/categories/${category.id}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: editingName }),
+        body: JSON.stringify({ name: editingName, isExtra: editingIsExtra }),
       });
       accept(body);
       setEditingId(undefined);
@@ -135,6 +138,7 @@ export function CategoriesManager({
                     required
                     onChange={(event) => setEditingName(event.target.value)}
                   />
+                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={editingIsExtra} onChange={event => setEditingIsExtra(event.target.checked)} /> Las extras (fuera de la mensualidad)</label>
                   <div className="flex gap-2">
                     <Button disabled={pending || disabled}>Guardar</Button>
                     <Button
@@ -152,7 +156,7 @@ export function CategoriesManager({
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{category.name}</p>
                     <p className="mt-1 text-xs text-stone-500">
-                      {category.archivedAt ? "Archivada" : category.systemKey ? "Inicial" : "Personalizada"}
+                      {category.archivedAt ? "Archivada" : category.systemKey ? "Inicial" : "Personalizada"} · {category.isExtra ? "Extra" : "Mensual"}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
@@ -172,6 +176,7 @@ export function CategoriesManager({
                           onClick={() => {
                             setEditingId(category.id);
                             setEditingName(category.name);
+                            setEditingIsExtra(category.isExtra ?? false);
                             setError(undefined);
                           }}
                         >
@@ -210,6 +215,7 @@ export function CategoriesManager({
               onChange={(event) => setName(event.target.value)}
             />
           </label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={newIsExtra} onChange={event => setNewIsExtra(event.target.checked)} /> Las extras (fuera de la mensualidad)</label>
           <Button className="w-full" disabled={pending || disabled}>
             {pending ? "Guardando…" : "Agregar categoría"}
           </Button>
