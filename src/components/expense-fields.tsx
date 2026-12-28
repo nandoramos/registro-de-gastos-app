@@ -282,34 +282,6 @@ export function ExpenseFields({
         </output>
       </div>
       <div className="sm:col-span-2">
-        <button type="button" onClick={fields.toggleDiscount} className="min-h-10 text-sm font-semibold text-emerald-900 underline underline-offset-4">
-          {fields.discountEnabled ? "Quitar descuento" : "Agregar descuento"}
-        </button>
-        {fields.discountEnabled && <p className="mt-1 text-sm text-stone-600">Completá dos campos: el tercero se calcula al salir del campo. Podés ingresar el descuento con o sin signo menos; se resta del importe sin descuento.</p>}
-      </div>
-      {fields.discountEnabled && <>
-        <label className="block text-sm font-medium">
-          Importe sin descuento
-          <input inputMode="decimal" value={fields.amountBeforeDiscount.value} onChange={event => fields.amountBeforeDiscount.set(event.target.value)}  placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
-        </label>
-        <label className="block text-sm font-medium">
-          Descuento
-          <input value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} onBlur={fields.calculateMissingAmount} placeholder="-0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
-        </label>
-      </>}
-      <label className="block text-sm font-medium sm:col-span-2">
-        Nota (opcional)
-        <textarea
-          maxLength={1000}
-          value={fields.note.value}
-          onChange={(event) => fields.note.set(event.target.value)}
-          rows={3}
-          className="mt-2 w-full rounded-xl border border-stone-300 px-4 py-3 focus:border-emerald-800 focus:outline-none"
-        />
-      </label>
-    </>
-  );
-}      <div className="sm:col-span-2">
         <label className="inline-flex min-h-10 items-center gap-3 text-sm font-medium">
           <input type="checkbox" checked={fields.discountEnabled} onChange={fields.toggleDiscount} className="h-5 w-5 accent-emerald-800" />
           Con descuento
@@ -322,9 +294,6 @@ export function ExpenseFields({
           <span className="mt-1 block text-xs text-stone-600">Devolución estimada de IVA (22%). Podés editarla o dejarla en 0.</span>
         </label>
       )}
-
-
-
       <label className="block text-sm font-medium sm:col-span-2">
         Nota (opcional)
         <textarea
@@ -337,18 +306,4 @@ export function ExpenseFields({
       </label>
     </>
   );
-}      <div className="sm:col-span-2">
-        <label className="inline-flex min-h-10 items-center gap-3 text-sm font-medium">
-          <input type="checkbox" checked={fields.discountEnabled} onChange={fields.toggleDiscount} className="h-5 w-5 accent-emerald-800" />
-          Con descuento
-        </label>
-      </div>
-      {fields.discountEnabled && (
-        <label className="block text-sm font-medium sm:col-span-2">
-          Descuento
-          <input inputMode="decimal" value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
-          <span className="mt-1 block text-xs text-stone-600">Devolución estimada de IVA (22%). Podés editarla o dejarla en 0.</span>
-        </label>
-      )}
-
-
+}
