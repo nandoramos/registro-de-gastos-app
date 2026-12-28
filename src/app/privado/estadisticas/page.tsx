@@ -7,7 +7,7 @@ import { formatMoneyAmount } from "@/modules/money/format";
 
 export const dynamic = "force-dynamic";
 
-type Params = { month?: string; from?: string; to?: string; includeHouse?: string };
+type Params = { month?: string; from?: string; to?: string; includeHouse?: string; includeExtras?: string };
 const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
 const validMonth = (value: string | undefined, fallback: string) =>
   value && monthPattern.test(value) && value >= "2000-01" && value <= "2100-12" ? value : fallback;
@@ -35,14 +35,15 @@ export default async function StatisticsPage({ searchParams }: { searchParams: P
     if (cursor <= current) months.push(cursor);
   }
   const includeHouse = params.includeHouse === "true";
+  const includeExtras = params.includeExtras === "true";
   const db = getAuthRuntime().db;
   const unique = [...new Set([month, ...months])];
-  const summaries = await Promise.all(unique.map(async key => [key, await monthlySummary(db, access.userId, key, includeHouse)] as const));
+  const summaries = await Promise.all(unique.map(async key => [key, await monthlySummary(db, access.userId, key, includeHouse, includeExtras)] as const));
   const byMonth = new Map(summaries);
   const selected = byMonth.get(month)!;
   const previous = moveMonth(month, -1);
   const link = (changes: Partial<Params>) => {
-    const query = new URLSearchParams({ month, from: start, to: end, ...(includeHouse ? { includeHouse: "true" } : {}), ...changes });
+    const query = new URLSearchParams({ month, from: start, to: end, ...(includeHouse ? { includeHouse: "true" } : {}), ...(includeExtras ? { includeExtras: "true" } : {}), ...changes });
     return "/privado/estadisticas?" + query.toString();
   };
   const currencies = ["UYU", "USD"] as const;
@@ -58,6 +59,7 @@ export default async function StatisticsPage({ searchParams }: { searchParams: P
     <form className="mt-5 flex flex-wrap items-center gap-3" action="/privado/estadisticas">
       <input type="hidden" name="month" value={month}/><input type="hidden" name="from" value={start}/><input type="hidden" name="to" value={end}/>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="includeHouse" value="true" defaultChecked={includeHouse}/> Incluir Casa Nueva</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="includeExtras" value="true" defaultChecked={includeExtras}/> Incluir Las extras</label>
       <button className="rounded-lg border px-3 py-2 text-sm">Aplicar</button>
     </form>
     <section className="mt-8 rounded-2xl border border-stone-200 p-5 dark:border-stone-700">
@@ -101,7 +103,7 @@ export default async function StatisticsPage({ searchParams }: { searchParams: P
       <h2 className="text-xl font-semibold">Evolución mensual</h2>
       <p className="mt-1 text-sm text-stone-500">Elegí el período para comparar tus gastos.</p>
       <form action="/privado/estadisticas" className="mt-4 flex flex-wrap items-end gap-3">
-        <input type="hidden" name="month" value={month}/>{includeHouse && <input type="hidden" name="includeHouse" value="true"/>}
+        <input type="hidden" name="month" value={month}/>{includeHouse && <input type="hidden" name="includeHouse" value="true"/>}{includeExtras && <input type="hidden" name="includeExtras" value="true"/>}
         <label className="flex flex-col gap-1 text-sm">Desde<input className="rounded-lg border bg-transparent p-2" type="month" name="from" defaultValue={start} max={current} required/></label>
         <label className="flex flex-col gap-1 text-sm">Hasta<input className="rounded-lg border bg-transparent p-2" type="month" name="to" defaultValue={end} max={current} required/></label>
         <button className="rounded-lg bg-sky-800 px-4 py-2.5 text-sm font-semibold text-white">Actualizar</button>

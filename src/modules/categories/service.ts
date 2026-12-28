@@ -13,6 +13,7 @@ const categorySelection = {
   name: schema.expenseCategory.name,
   systemKey: schema.expenseCategory.systemKey,
   archivedAt: schema.expenseCategory.archivedAt,
+  isExtra: schema.expenseCategory.isExtra,
 };
 
 export async function ensureInitialCategories<T extends PgQueryResultHKT>(
@@ -56,10 +57,11 @@ export async function createCategory<T extends PgQueryResultHKT>(
   db: CategoriesDatabase<T>,
   userId: string,
   name: string,
+  isExtra = false,
 ): Promise<CategoryView> {
   const [category] = await db
     .insert(schema.expenseCategory)
-    .values({ id: crypto.randomUUID(), userId, name, systemKey: null })
+    .values({ id: crypto.randomUUID(), userId, name, systemKey: null, isExtra })
     .returning(categorySelection);
   return category;
 }
@@ -69,10 +71,11 @@ export async function renameCategory<T extends PgQueryResultHKT>(
   userId: string,
   categoryId: string,
   name: string,
+  isExtra?: boolean,
 ): Promise<CategoryView | undefined> {
   const [category] = await db
     .update(schema.expenseCategory)
-    .set({ name, updatedAt: new Date() })
+    .set({ name, ...(isExtra === undefined ? {} : { isExtra }), updatedAt: new Date() })
     .where(
       and(
         eq(schema.expenseCategory.id, categoryId),

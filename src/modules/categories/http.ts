@@ -52,7 +52,7 @@ export async function categoriesCollectionResponse<T extends PgQueryResultHKT>(
         );
       }
       return Response.json(
-        await createCategory(db, access.userId, validation.value.name),
+        await createCategory(db, access.userId, validation.value.name, validation.value.isExtra),
         { status: 201, headers: userHeaders(access.userId) },
       );
     }
@@ -103,6 +103,7 @@ export async function categoryResourceResponse<T extends PgQueryResultHKT>(
       access.userId,
       categoryId,
       validation.value.name,
+      validation.value.isExtra,
     );
     if (!category)
       return Response.json({ error: "NOT_FOUND" }, { status: 404, headers });
