@@ -6,8 +6,11 @@
 .navigation-loading { position: absolute; inset: 0; }
 :root {
   color-scheme: light;
-  --background: #f6f5f1;
-  --foreground: #262923;
+  --background: #f0f8fa;
+  --biyuya-primary: #176b87;
+  --biyuya-accent: #ffb454;
+  --biyuya-night: #102c3c;
+  --foreground: #102c3c;
 }
 body {
   background: var(--background);
@@ -15,7 +18,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 ::selection {
-  background: #d4e7d8;
+  background: #b4dce7;
 }
 
 .app-logo {
@@ -26,29 +29,29 @@ body {
 }
 
 .private-shell { min-height: 100dvh; display: flex; }
-.private-desktop { width: 256px; flex: none; background: #191a1e; color: #f1f0ec; }
-.private-content { min-width: 0; flex: 1; color-scheme: dark; background: #222329; color: #f1f0ec; font-family: Inter, system-ui, sans-serif; }
+.private-desktop { width: 256px; flex: none; background: #102c3c; color: #f0f8fa; }
+.private-content { min-width: 0; flex: 1; color-scheme: dark; background: #102c3c; color: #f1f0ec; font-family: Inter, system-ui, sans-serif; }
 .private-content .text-stone-600, .private-content .text-stone-700 { color: #c4c3cc; }
 .private-content .text-stone-500 { color: #c4c3cc; }
 .private-content .text-stone-800, .private-content .text-stone-900 { color: #f1f0ec; }
-.private-content .text-emerald-800, .private-content .text-emerald-900 { color: #b5b0ff; }
+.private-content .text-emerald-800, .private-content .text-emerald-900 { color: #8ed4e7; }
 .private-content .border-stone-200, .private-content .border-stone-300 { border-color: #484850; }
-.private-content .bg-white, .private-content .bg-stone-50, .private-content .bg-stone-100 { background-color: #303039; }
-.private-content .bg-emerald-50, .private-content .bg-amber-50, .private-content .bg-red-50 { background-color: #303039; }
+.private-content .bg-white, .private-content .bg-stone-50, .private-content .bg-stone-100 { background-color: #194052; }
+.private-content .bg-emerald-50, .private-content .bg-amber-50, .private-content .bg-red-50 { background-color: #194052; }
 .private-content .text-amber-800, .private-content .text-amber-900, .private-content .text-amber-950 { color: #f5d48e; }
 .private-content .text-red-800, .private-content .text-red-700, .private-content .text-red-900 { color: #ffb4b4; }
-.private-content input:not([type="checkbox"]):not([type="radio"]), .private-content select, .private-content textarea { color-scheme: dark; background-color: #303039; color: #f1f0ec; border-color: #62626b; }
-.private-content :focus-visible { outline: 2px solid #a6a0f7; outline-offset: 2px; }
+.private-content input:not([type="checkbox"]):not([type="radio"]), .private-content select, .private-content textarea { color-scheme: dark; background-color: #194052; color: #f1f0ec; border-color: #62626b; }
+.private-content :focus-visible { outline: 2px solid #ffb454; outline-offset: 2px; }
 .private-nav { padding: 24px 16px; }
 .private-brand { display: block; padding: 8px; font-weight: 650; letter-spacing: -.02em; }
 .private-nav-heading { margin: 24px 8px 8px; color: #aaa9b5; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .private-nav-list { display: grid; gap: 4px; list-style: none; padding: 0; margin: 0; }
 .private-nav-link, .private-nav-unavailable { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-radius: 8px; color: #d4d3da; font-size: 14px; }
-.private-nav-link:hover, .private-nav-link[aria-current="page"] { background: #303039; color: #f1f0ec; }
-.private-nav-link[aria-current="page"] { box-shadow: inset 3px 0 #a6a0f7; }
+.private-nav-link:hover, .private-nav-link[aria-current="page"] { background: #194052; color: #f1f0ec; }
+.private-nav-link[aria-current="page"] { box-shadow: inset 3px 0 #ffb454; }
 .private-nav-unavailable { color: #aaa9b5; }
 .private-nav-unavailable span { font-size: 10px; }
-.private-nav :focus-visible, .private-mobile button:focus-visible { outline: 2px solid #a6a0f7; outline-offset: 2px; }
+.private-nav :focus-visible, .private-mobile button:focus-visible { outline: 2px solid #ffb454; outline-offset: 2px; }
 .private-signout { margin: 24px 8px 0; }
 .private-mobile { display: none; }
 @media (max-width: 767px) {
@@ -57,5 +60,22 @@ body {
   .private-mobile { display: block; background: #191a1e; color: #f1f0ec; }
   .private-mobile-header { min-height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-weight: 650; }
   .private-mobile-header button { min-width: 44px; min-height: 44px; font-size: 22px; cursor: pointer; }
-  .private-mobile .private-nav { border-top: 1px solid #393a43; }
+  .private-mobile .private-nav { border-top: 1px solid #31566a; }
 }
+
+/* Biyuya identity: Atlantic blue, tangerine, night blue and ice white. */
+.biyuya-logo { --biyuya-logo-width: 216px; display: inline-flex; align-items: center; gap: .45em; width: var(--biyuya-logo-width); max-width: 100%; color: #176b87; line-height: 1; white-space: nowrap; }
+.biyuya-logo-mark { width: 30%; height: auto; flex: none; }
+.biyuya-logo-word { color: #102c3c; font-family: Inter, ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif; font-size: clamp(22px, 2.2vw, 38px); font-weight: 850; letter-spacing: -.065em; }
+.private-brand .biyuya-logo, .private-mobile-header .biyuya-logo { color: #f0f8fa; }
+.private-brand .biyuya-logo-word, .private-mobile-header .biyuya-logo-word { color: #f0f8fa; }
+.private-nav-link[aria-current="page"] { box-shadow: inset 3px 0 #ffb454; }
+.private-content .text-emerald-400, .private-content .text-emerald-300 { color: #8ed4e7; }
+.private-content .border-emerald-400\/30 { border-color: #176b87; }
+.private-content .bg-emerald-400\/10 { background-color: #176b8726; }
+.private-content .text-sky-800, .private-content .text-sky-300 { color: #8ed4e7; }
+.private-content .bg-sky-700, .private-content .bg-sky-800 { background-color: #176b87; }
+.private-content .bg-sky-400 { background-color: #48a4c0; }
+.private-content .bg-amber-500 { background-color: #ffb454; }
+.private-content .bg-stone-900\/40 { background-color: #194052; }
+.private-content .border-stone-300\/10 { border-color: #31566a; }
