@@ -263,37 +263,31 @@ export function ExpenseFields({
           ))}
         </select>
       </label>
-      <label className="block text-sm font-medium">
-        Importe
-        <input
-          required
-          inputMode="decimal"
-          value={fields.amount.value}
-          onChange={(event) => fields.amount.set(event.target.value)}
-          
-          placeholder="0,00"
-          className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none"
-        />
-      </label>
-      <div className="self-end rounded-xl bg-stone-100 px-4 py-3 text-sm">
-        Moneda de la cuenta
-        <output className="ml-2 font-semibold">
-          {selectedAccount?.currency ?? "—"}
-        </output>
-      </div>
-      <div className="sm:col-span-2">
-        <label className="inline-flex min-h-10 items-center gap-3 text-sm font-medium">
-          <input type="checkbox" checked={fields.discountEnabled} onChange={fields.toggleDiscount} className="h-5 w-5 accent-emerald-800" />
-          Con descuento
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 sm:col-span-2">
+        <label className="min-w-0 text-sm font-medium">
+          Importe
+          <input required inputMode="decimal" value={fields.amount.value}
+            onChange={(event) => fields.amount.set(event.target.value)}
+            placeholder="0,00"
+            className="mt-2 min-h-12 w-full min-w-0 rounded-xl border border-stone-300 px-3 focus:border-emerald-800 focus:outline-none" />
         </label>
-      </div>
-      {fields.discountEnabled && (
-        <label className="block text-sm font-medium sm:col-span-2">
+        <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 pb-1 text-sm font-medium" title="Con descuento">
+          <input type="checkbox" checked={fields.discountEnabled} onChange={fields.toggleDiscount}
+            aria-label="Con descuento" className="h-5 w-5 accent-emerald-800" />
+          <span className="hidden sm:inline">Con descuento</span>
+        </label>
+        <label className="min-w-0 text-sm font-medium">
           Descuento
-          <input inputMode="decimal" value={fields.discount.value} onChange={event => fields.discount.set(event.target.value)} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
-          <span className="mt-1 block text-xs text-stone-600">Devolución estimada de IVA (22%). Podés editarla o dejarla en 0.</span>
+          <input inputMode="decimal" value={fields.discount.value}
+            onChange={(event) => fields.discount.set(event.target.value)}
+            disabled={!fields.discountEnabled} placeholder="0,00"
+            className="mt-2 min-h-12 w-full min-w-0 rounded-xl border border-stone-300 px-3 focus:border-emerald-800 focus:outline-none disabled:cursor-not-allowed disabled:border-stone-200 disabled:bg-stone-100 disabled:text-stone-400" />
         </label>
-      )}
+      </div>
+      <div className="rounded-xl bg-stone-100 px-4 py-3 text-sm sm:col-span-2">
+        Moneda de la cuenta
+        <output className="ml-2 font-semibold">{selectedAccount?.currency ?? "—"}</output>
+      </div>
       <label className="block text-sm font-medium sm:col-span-2">
         Nota (opcional)
         <textarea
