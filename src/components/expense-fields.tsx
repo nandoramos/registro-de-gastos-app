@@ -5,7 +5,7 @@ import type { AccountView } from "@/modules/accounts/domain";
 import { preferredAccountId } from "@/modules/accounts/defaults";
 import type { CategoryView } from "@/modules/categories/domain";
 import { resolveExpenseAmounts } from "@/modules/expenses/amounts";
-import { normalizeMoneyAmount } from "@/modules/money/decimal";
+import { formatScaledInteger, normalizeMoneyAmount } from "@/modules/money/decimal";
 
 export const expenseErrorMessages: Record<string, string> = {
   INVALID_DATE: "Ingresá una fecha válida para el gasto.",
@@ -28,21 +28,9 @@ type TextField = {
   set: Dispatch<SetStateAction<string>>;
 };
 
-function suggestedDiscount(original: string): string {
-  const normalized = normalizeMoneyAmount(original);
-  if (!normalized) return "0.00";
-  const cents = BigInt(normalized.replace(".", ""));
-  // Two VAT percentage points on a 22%-VAT inclusive price.
-  const discountCents = (cents * 2n + 61n) / 122n;
-  return (Number(discountCents) / 100).toFixed(2);
-}
-
-function netAmount(original: string, discount: string): string {
-  const base = normalizeMoneyAmount(original);
-  const reduction = /^0+(?:[.,]0{1,2})?$/.test(discount.trim()) ? "0.00" : normalizeMoneyAmount(discount);
-  if (!base || !reduction) return "";
-  const cents = BigInt(base.replace(".", "")) - BigInt(reduction.replace(".", ""));
-  return cents >= 0n ? (Number(cents) / 100).toFixed(2) : "";
+function discountFromForm(value: string): string {
+  const magnitude = normalizeMoneyAmount(value);
+  return magnitude ? `-${magnitude}` : value;
 }
 
 export type ExpenseFieldsState = {
@@ -57,7 +45,7 @@ export type ExpenseFieldsState = {
   discount: TextField;
   discountEnabled: boolean;
   toggleDiscount: () => void;
-
+  calculateMissingAmount: () => void;
 };
 
 type InitialExpenseFields = {
@@ -113,31 +101,42 @@ export function useExpenseFields(
   const categoryId = categoryChoice ?? defaultCategoryId;
   const setCategoryId: Dispatch<SetStateAction<string>> = value => setCategoryChoice(previous => typeof value === "function" ? value(previous ?? defaultCategoryId) : value);
   const [original, setOriginal] = useState(initial.amountBeforeDiscount ?? initial.amount ?? "");
-  const [discount, setDiscount] = useState(
-    initial.discount ? initial.discount.replace(/^-/, "") : "0.00",
-  );
-  const [discountEnabled, setDiscountEnabled] = useState(
-    Boolean(initial.discount && Number(initial.discount.replace(",", ".")) !== 0),
-  );
+  const [discount, setDiscount] = useState(initial.discount?.replace(/^-/, "") ?? "0.00");
+  const [discountEnabled, setDiscountEnabled] = useState(Boolean(initial.discount && Number(initial.discount) !== 0));
   const [discountEdited, setDiscountEdited] = useState(false);
   const selectedAccount = accounts.find(account => account.id === accountId);
-  const amount = discountEnabled ? netAmount(original, discount) : original;
+
+  const normalizedOriginal = normalizeMoneyAmount(original);
+  const normalizedDiscount = /^0+(?:[.,]0{1,2})?$/.test(discount.trim()) ? "0.00" : normalizeMoneyAmount(discount);
+  const originalCents = normalizedOriginal ? BigInt(normalizedOriginal.replace(".", "")) : undefined;
+  const discountCents = normalizedDiscount ? BigInt(normalizedDiscount.replace(".", "")) : undefined;
+  const finalCents = originalCents !== undefined && discountCents !== undefined && originalCents > discountCents
+    ? originalCents - (discountEnabled ? discountCents : 0n)
+    : undefined;
+  const amount = discountEnabled
+    ? finalCents === undefined ? "" : formatScaledInteger(finalCents, 2)
+    : original;
+  const signedDiscount = discountEnabled
+    ? discountCents === 0n ? "0.00" : `-${discount}`
+    : "0.00";
   const amounts = resolveExpenseAmounts({
-    amount,
-    amountBeforeDiscount: original,
-    discount: discountEnabled ? (Number(discount.replace(",", ".")) === 0 ? "0.00" : `-${discount}`) : "0.00",
+    amount, amountBeforeDiscount: original, discount: signedDiscount,
   });
 
+  function suggestDiscount(value: string): string {
+    const normalized = normalizeMoneyAmount(value);
+    if (!normalized) return "0.00";
+    const cents = BigInt(normalized.replace(".", ""));
+    return formatScaledInteger((cents * 2n + 61n) / 122n, 2);
+  }
   const setOriginalAmount: Dispatch<SetStateAction<string>> = value => {
-    setOriginal(previous => {
-      const next = typeof value === "function" ? value(previous) : value;
-      if (discountEnabled && !discountEdited) setDiscount(suggestedDiscount(next));
-      return next;
-    });
+    const next = typeof value === "function" ? value(original) : value;
+    setOriginal(next);
+    if (discountEnabled && !discountEdited) setDiscount(suggestDiscount(next));
   };
   const setDiscountAmount: Dispatch<SetStateAction<string>> = value => {
     setDiscountEdited(true);
-    setDiscount(previous => typeof value === "function" ? value(previous) : value);
+    setDiscount(value);
   };
   function resetDiscount() {
     setDiscountEnabled(false);
@@ -145,24 +144,37 @@ export function useExpenseFields(
     setDiscountEdited(false);
   }
   function toggleDiscount() {
-    if (discountEnabled) {
-      resetDiscount();
-    } else {
+    if (discountEnabled) resetDiscount();
+    else {
       setDiscountEnabled(true);
-      setDiscount(suggestedDiscount(original));
+      setDiscount(suggestDiscount(original));
       setDiscountEdited(false);
     }
   }
 
+  return {
+    fields: {
+      operationDate: { value: operationDate, set: setOperationDate },
+      operationTime: { value: operationTime, set: setOperationTime },
+      title: { value: title, set: setTitle },
+      note: { value: note, set: setNote },
+      accountId: { value: accountId, set: setAccountId },
+      categoryId: { value: categoryId, set: setCategoryId },
       amount: { value: original, set: setOriginalAmount },
       amountBeforeDiscount: { value: original, set: setOriginalAmount },
       discount: { value: discount, set: setDiscountAmount },
+      discountEnabled,
+      toggleDiscount,
+      calculateMissingAmount,
+    } satisfies ExpenseFieldsState,
+    selectedAccount,
+    resetCategory: () => setCategoryChoice(undefined),
+    resetDiscount,
+    amountError: discountEnabled && !amounts.ok ? amounts.error : undefined,
     input: selectedAccount
       ? {
           operationDate, operationTime, title, note, accountId, categoryId,
-          amount,
-          amountBeforeDiscount: original,
-          discount: discountEnabled ? (Number(discount.replace(",", ".")) === 0 ? "0.00" : `-${discount}`) : "0.00",
+          amount, amountBeforeDiscount: original, discount: signedDiscount,
           currency: selectedAccount.currency,
         }
       : undefined,      <div className="sm:col-span-2">
