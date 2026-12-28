@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeMoneyInput } from "@/modules/money/decimal";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -302,12 +304,12 @@ export function TransferForm({
       <label className="text-sm font-medium sm:col-span-2">Título<input maxLength={120} value={title} onChange={(event) => { setTitleEdited(true); setTitle(event.target.value); }} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
       <label className="text-sm font-medium">Cuenta de origen<select value={sourceAccountId} onChange={(event) => updateSource(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"><option value="">Elegir cuenta</option>{accounts.filter((account) => account.archivedAt == null && (account.id !== destinationAccountId || account.id === sourceAccountId)).map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
       <label className="text-sm font-medium">Cuenta de destino<select value={destinationAccountId} onChange={(event) => updateDestination(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"><option value="">Elegir cuenta</option>{destinationOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
-      <label className="text-sm font-medium">{isConversion || entry ? "Importe debitado" : "Importe"}<input inputMode="decimal" value={sourceAmount} onChange={(event) => { setSourceAmount(event.target.value); if (!entry && !isConversion) setDestinationAmount(event.target.value); if (isConversion) setDestinationConfirmed(false); }} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
-      {(isConversion || entry) && <label className="text-sm font-medium">Importe acreditado<input inputMode="decimal" value={destinationAmount} onChange={(event) => { setDestinationAmount(event.target.value); if (isConversion) setDestinationConfirmed(false); }} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>}
+      <label className="text-sm font-medium">{isConversion || entry ? "Importe debitado" : "Importe"}<input inputMode="decimal" value={sourceAmount} onChange={(event) => { setSourceAmount(normalizeMoneyInput(event.target.value)); if (!entry && !isConversion) setDestinationAmount(normalizeMoneyInput(event.target.value)); if (isConversion) setDestinationConfirmed(false); }} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
+      {(isConversion || entry) && <label className="text-sm font-medium">Importe acreditado<input inputMode="decimal" value={destinationAmount} onChange={(event) => { setDestinationAmount(normalizeMoneyInput(event.target.value)); if (isConversion) setDestinationConfirmed(false); }} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>}
       {isConversion && <>
         <label className="text-sm font-medium">Institución (opcional)<select value={institution} onChange={(event) => setInstitution(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-4"><option value="">Sin indicar</option><option value="itau">Itaú</option><option value="prex">Prex</option><option value="other">Otra</option></select></label>
         {institution === "other" && <label className="text-sm font-medium">Nombre de la institución<input maxLength={120} value={otherInstitutionName} onChange={(event) => setOtherInstitutionName(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>}
-        <label className="text-sm font-medium">Cotización de referencia<input inputMode="decimal" value={quote} onChange={(event) => setQuote(event.target.value)} placeholder="1 USD = 40,25 UYU" className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
+        <label className="text-sm font-medium">Cotización de referencia<input inputMode="decimal" value={quote} onChange={(event) => setQuote(normalizeMoneyInput(event.target.value))} placeholder="1 USD = 40,25 UYU" className="mt-2 min-h-12 w-full rounded-xl border px-4" /></label>
         <p className="self-end text-sm text-stone-600">Cotización de {quoteDirection}: {quoteDirection === "compra" ? "al cambiar dólares por pesos" : "al cambiar pesos por dólares"}.</p>
         <div className="sm:col-span-2"><Button type="button" variant="outline" onClick={calculate}>Calcular acreditación</Button><p className="mt-2 text-sm text-stone-600">La cotización es una ayuda editable. Confirmá el importe realmente acreditado.</p></div>
         <p className="sm:col-span-2 text-sm text-stone-600">Tipo de cambio efectivo: {effectiveRate ?? "—"}</p>
