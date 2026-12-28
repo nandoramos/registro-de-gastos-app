@@ -46,7 +46,7 @@ export default async function Login({
         </div>
       </section>
       <footer className="text-xs text-stone-500">
-        Registro personal · Acceso privado
+        Biyuya · Acceso privado
       </footer>
     </main>
   );
