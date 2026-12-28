@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Registro de Gastos",
-  description: "Tu registro personal de gastos.",
+  title: "Biyuya | Tus gastos claros",
+  description: "Biyuya, tu espacio personal para entender tus gastos.",
   robots: { index: false, follow: false },
 };
 export default function RootLayout({
