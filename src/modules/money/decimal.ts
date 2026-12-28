@@ -1,3 +1,8 @@
+/** Remove thousands separators from pasted/typed monetary values (Uruguayan format). */
+export function normalizeMoneyInput(value: string): string {
+  return value.replace(/\./g, "");
+}
+
 export function normalizeMoneyAmount(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const input = value.trim();
