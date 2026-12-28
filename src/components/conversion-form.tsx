@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeMoneyInput } from "@/modules/money/decimal";
+
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import type { AccountView } from "@/modules/accounts/domain";
@@ -293,7 +295,7 @@ export function ConversionForm({
           inputMode="decimal"
           value={sourceAmount}
           onChange={(event) => {
-            setSourceAmount(event.target.value);
+            setSourceAmount(normalizeMoneyInput(event.target.value));
             setDestinationConfirmed(false);
           }}
           className="mt-2 min-h-12 w-full rounded-xl border px-4"
@@ -304,7 +306,7 @@ export function ConversionForm({
         <input
           inputMode="decimal"
           value={quote}
-          onChange={(event) => setQuote(event.target.value)}
+          onChange={(event) => setQuote(normalizeMoneyInput(event.target.value))}
           className="mt-2 min-h-12 w-full rounded-xl border px-4"
           placeholder="1 USD = 40,25 UYU"
         />
@@ -325,7 +327,7 @@ export function ConversionForm({
           inputMode="decimal"
           value={destinationAmount}
           onChange={(event) => {
-            setDestinationAmount(event.target.value);
+            setDestinationAmount(normalizeMoneyInput(event.target.value));
             setDestinationConfirmed(false);
           }}
           className="mt-2 min-h-12 w-full rounded-xl border px-4"
