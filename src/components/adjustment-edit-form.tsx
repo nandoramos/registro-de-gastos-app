@@ -1,4 +1,6 @@
 "use client";
+
+import { normalizeMoneyInput } from "@/modules/money/decimal";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { AccountView } from "@/modules/accounts/domain";
@@ -15,7 +17,7 @@ export function AdjustmentEditForm({ adjustment, accounts, onSaved }: { adjustme
     <label className="grid gap-2 text-sm font-medium">Cuenta<select value={input.accountId} onChange={(e) => setInput({ ...input, accountId: e.target.value })} className="min-h-12 rounded-lg border px-3">{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}</select></label>
     <label className="grid gap-2 text-sm font-medium">Fecha<input required type="date" value={input.operationDate} onChange={(e) => setInput({ ...input, operationDate: e.target.value })} className="min-h-12 rounded-lg border px-3" /></label>
     <label className="grid gap-2 text-sm font-medium">Dirección<select value={input.direction} onChange={(e) => setInput({ ...input, direction: e.target.value as "increase" | "decrease" })} className="min-h-12 rounded-lg border px-3"><option value="decrease">Disminuye el saldo</option><option value="increase">Aumenta el saldo</option></select></label>
-    <label className="grid gap-2 text-sm font-medium">Importe<input required inputMode="decimal" value={input.amount} onChange={(e) => setInput({ ...input, amount: e.target.value })} className="min-h-12 rounded-lg border px-3" /></label>
+    <label className="grid gap-2 text-sm font-medium">Importe<input required inputMode="decimal" value={input.amount} onChange={(e) => setInput({ ...input, amount: normalizeMoneyInput(e.target.value) })} className="min-h-12 rounded-lg border px-3" /></label>
     <label className="grid gap-2 text-sm font-medium sm:col-span-2">Detalle<input required maxLength={120} value={input.title} onChange={(e) => setInput({ ...input, title: e.target.value })} className="min-h-12 rounded-lg border px-3" /></label>
     <label className="grid gap-2 text-sm font-medium sm:col-span-2">Nota opcional<textarea maxLength={1000} rows={3} value={input.note} onChange={(e) => setInput({ ...input, note: e.target.value })} className="rounded-lg border p-3" /></label>
     <div className="sm:col-span-2"><Button disabled={busy}>{busy ? "Guardando…" : "Guardar cambios"}</Button>{saved && <p role="status" className="mt-3 text-sm text-emerald-800">Cambios guardados.</p>}{error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}</div>
