@@ -45,7 +45,7 @@ export type ExpenseFieldsState = {
   discount: TextField;
   discountEnabled: boolean;
   toggleDiscount: () => void;
-  calculateMissingAmount: () => void;
+
 };
 
 type InitialExpenseFields = {
