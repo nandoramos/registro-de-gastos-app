@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeMoneyInput } from "@/modules/money/decimal";
+
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -30,7 +32,7 @@ function OpeningBalanceForm({ account, onSaved }: { account: AccountView; onSave
   return <form onSubmit={save} className="mt-4 grid gap-3">
     <p>Saldo inicial pendiente</p>
     <p>Ingresá el saldo que tenías al comienzo de la fecha elegida.</p>
-    <label>Saldo inicial de {account.name}<input aria-label={`Saldo inicial de ${account.name}`} value={amount} onChange={(event) => setAmount(event.target.value)} required inputMode="decimal" /></label>
+    <label>Saldo inicial de {account.name}<input aria-label={`Saldo inicial de ${account.name}`} value={amount} onChange={(event) => setAmount(normalizeMoneyInput(event.target.value))} required inputMode="decimal" /></label>
     <label>Fecha inicial de {account.name}<input aria-label={`Fecha inicial de ${account.name}`} type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
     <Button disabled={pending} aria-label={`Guardar saldo inicial de ${account.name}`}>Guardar saldo inicial</Button>
     {error && <p role="alert">No pudimos guardar el saldo inicial. Revisá el importe y la fecha.</p>}
@@ -255,7 +257,7 @@ export function AccountsManager({
             </select>
           </label>
           <label className="block text-sm font-medium">Saldo inicial
-            <input className="mt-2 min-h-12 w-full rounded-xl border px-4" inputMode="decimal" required value={openingBalance} onChange={(event) => setOpeningBalance(event.target.value)} />
+            <input className="mt-2 min-h-12 w-full rounded-xl border px-4" inputMode="decimal" required value={openingBalance} onChange={(event) => setOpeningBalance(normalizeMoneyInput(event.target.value))} />
           </label>
           <label className="block text-sm font-medium">Fecha inicial
             <input className="mt-2 min-h-12 w-full rounded-xl border px-4" type="date" required value={openingDate} onChange={(event) => setOpeningDate(event.target.value)} />
