@@ -160,14 +160,6 @@ export function useExpenseFields(
       note: { value: note, set: setNote },
       accountId: { value: accountId, set: setAccountId },
       categoryId: { value: categoryId, set: setCategoryId },
-  return {
-    fields: {
-      operationDate: { value: operationDate, set: setOperationDate },
-      operationTime: { value: operationTime, set: setOperationTime },
-      title: { value: title, set: setTitle },
-      note: { value: note, set: setNote },
-      accountId: { value: accountId, set: setAccountId },
-      categoryId: { value: categoryId, set: setCategoryId },
       amount: { value: original, set: setOriginalAmount },
       amountBeforeDiscount: { value: original, set: setOriginalAmount },
       discount: { value: discount, set: setDiscountAmount },
@@ -330,4 +322,5 @@ export function ExpenseFields({
           <span className="mt-1 block text-xs text-stone-600">Devolución estimada de IVA (22%). Podés editarla o dejarla en 0.</span>
         </label>
       )}
+
 
