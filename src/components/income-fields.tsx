@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeMoneyInput } from "@/modules/money/decimal";
+
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountView } from "@/modules/accounts/domain";
 import { preferredAccountId } from "@/modules/accounts/defaults";
@@ -86,7 +88,7 @@ export function IncomeFields({ accounts, fields }: { accounts: AccountView[]; fi
       </label>
       <label className="block text-sm font-medium">
         Importe
-        <input required inputMode="decimal" value={fields.amount.value} onChange={(event) => fields.amount.set(event.target.value)} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
+        <input required inputMode="decimal" value={fields.amount.value} onChange={(event) => fields.amount.set(normalizeMoneyInput(event.target.value))} placeholder="0,00" className="mt-2 min-h-12 w-full rounded-xl border border-stone-300 px-4 focus:border-emerald-800 focus:outline-none" />
         {selectedAccount && <output className="mt-2 block text-xs text-stone-500">{selectedAccount.currency}</output>}
       </label>
       <label className="block text-sm font-medium sm:col-span-2">
