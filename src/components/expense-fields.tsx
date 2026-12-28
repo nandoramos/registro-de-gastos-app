@@ -1,5 +1,7 @@
 "use client";
 
+import { normalizeMoneyInput } from "@/modules/money/decimal";
+
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { AccountView } from "@/modules/accounts/domain";
 import { preferredAccountId } from "@/modules/accounts/defaults";
@@ -267,7 +269,7 @@ export function ExpenseFields({
         <label className="min-w-0 text-sm font-medium">
           Importe
           <input required inputMode="decimal" value={fields.amount.value}
-            onChange={(event) => fields.amount.set(event.target.value)}
+            onChange={(event) => fields.amount.set(normalizeMoneyInput(event.target.value))}
             placeholder="0,00"
             className="mt-2 min-h-12 w-full min-w-0 rounded-xl border border-stone-300 px-3 focus:border-emerald-800 focus:outline-none" />
         </label>
@@ -279,7 +281,7 @@ export function ExpenseFields({
         <label className="min-w-0 text-sm font-medium">
           Descuento
           <input inputMode="decimal" value={fields.discount.value}
-            onChange={(event) => fields.discount.set(event.target.value)}
+            onChange={(event) => fields.discount.set(normalizeMoneyInput(event.target.value))}
             disabled={!fields.discountEnabled} placeholder="0,00"
             className="mt-2 min-h-12 w-full min-w-0 rounded-xl border border-stone-300 px-3 focus:border-emerald-800 focus:outline-none disabled:cursor-not-allowed disabled:border-stone-200 disabled:bg-stone-100 disabled:text-stone-400" />
         </label>
