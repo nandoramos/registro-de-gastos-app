@@ -12,16 +12,16 @@ it("muestra el logo en escritorio y móvil y permite volver al inicio desde el m
   const user = userEvent.setup();
   render(<PrivateNavigation />);
   const desktop = screen.getByRole("navigation", { name: "Navegación principal" });
-  const home = within(desktop).getByRole("link", { name: "Registro de Gastos" });
-  expect(within(home).getByRole("img", { name: "Registro de Gastos" })).toBeTruthy();
+  const home = within(desktop).getByRole("link", { name: "Biyuya" });
+  expect(within(home).getByRole("img", { name: "Biyuya" })).toBeTruthy();
   expect(home.getAttribute("href")).toBe("/privado");
-  expect(within(screen.getByRole("banner")).getByRole("img", { name: "Registro de Gastos" })).toBeTruthy();
+  expect(within(screen.getByRole("banner")).getByRole("img", { name: "Biyuya" })).toBeTruthy();
 
   const toggle = screen.getByRole("button", { name: "Abrir menú" });
   await user.click(toggle);
   const mobile = screen.getByRole("navigation", { name: "Menú móvil" });
-  const mobileHome = within(mobile).getByRole("link", { name: "Registro de Gastos" });
-  expect(within(mobileHome).getByRole("img", { name: "Registro de Gastos" })).toBeTruthy();
+  const mobileHome = within(mobile).getByRole("link", { name: "Biyuya" });
+  expect(within(mobileHome).getByRole("img", { name: "Biyuya" })).toBeTruthy();
   await user.click(mobileHome);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
 });

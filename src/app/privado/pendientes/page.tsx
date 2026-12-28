@@ -12,7 +12,7 @@ export default async function PendingEntriesPage() {
   return (
     <main className="mx-auto min-h-dvh max-w-5xl px-6 py-10">
       <Link href="/privado" className="font-semibold">
-        Registro de Gastos
+        Biyuya
       </Link>
       <h1 className="mt-12 text-4xl font-semibold">
         Pendientes ({entries.length})

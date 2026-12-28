@@ -11,6 +11,6 @@ afterEach(cleanup);
 it("identifica la app con su logo y mantiene disponible el inicio de sesión", async () => {
   render(await Login({ searchParams: Promise.resolve({}) }));
   const header = screen.getByRole("banner");
-  expect(within(header).getByRole("img", { name: "Registro de Gastos" })).toBeTruthy();
+  expect(within(header).getByRole("img", { name: "Biyuya" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeTruthy();
 });
