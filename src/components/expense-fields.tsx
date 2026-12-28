@@ -39,7 +39,7 @@ function suggestedDiscount(original: string): string {
 
 function netAmount(original: string, discount: string): string {
   const base = normalizeMoneyAmount(original);
-  const reduction = normalizeMoneyAmount(discount);
+  const reduction = /^0+(?:[.,]0{1,2})?$/.test(discount.trim()) ? "0.00" : normalizeMoneyAmount(discount);
   if (!base || !reduction) return "";
   const cents = BigInt(base.replace(".", "")) - BigInt(reduction.replace(".", ""));
   return cents >= 0n ? (Number(cents) / 100).toFixed(2) : "";
