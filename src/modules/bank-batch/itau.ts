@@ -4,7 +4,7 @@ export function parseItau(text: string): { movements: BankMovement[]; rejected: 
   const movements: BankMovement[]=[]; const rejected:string[]=[];
   for (const line of text.split(/\r?\n/)) {
     if (!/\b\d{2}-\d{2}-\d{2}\b/.test(line)) continue;
-    const cells=line.includes("|") ? line.split("|").map(s=>s.trim()).filter(Boolean) : line.split(/\t/).map(s=>s.trim());
+    const cells=line.includes("|") ? line.split("|").slice(1,-1).map(s=>s.trim()) : line.split(/\t/).map(s=>s.trim());
     if (cells.length<4) { rejected.push(line); continue; }
     const m=cells[0].match(/^(\d{2})-(\d{2})-(\d{2})$/);
     if (!m) { rejected.push(line); continue; }
