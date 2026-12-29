@@ -15,8 +15,7 @@ CREATE TABLE IF NOT EXISTS "recurring_payment" (
   "recurring_id" text NOT NULL REFERENCES "recurring_expense"("id") ON DELETE CASCADE,
   "expense_id" text NOT NULL REFERENCES "expense"("id") ON DELETE CASCADE,
   "due_month" text NOT NULL,
-  "created_at" timestamptz DEFAULT now() NOT NULL,
-  CONSTRAINT "recurring_payment_month_check" CHECK ("due_month" ~ '^[0-9]{4}-(0[1-9]|1[0-2]))
+  "created_at" timestamptz DEFAULT now() NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "recurring_payment_month_unique" ON "recurring_payment" ("recurring_id","due_month");
 CREATE UNIQUE INDEX IF NOT EXISTS "recurring_payment_expense_unique" ON "recurring_payment" ("expense_id");
