@@ -1,4 +1,4 @@
-export type BankMovement = { id: string; date: string; description: string; kind: "purchase" | "vat" | "transfer" | "other"; debit: number; credit: number; vat: number };
+export type BankMovement = { id: string; date: string; time: string | null; description: string; kind: "purchase" | "vat" | "transfer" | "other"; debit: number; credit: number; vat: number };
 const money = (raw: string) => { const s=raw.trim().replace(/\s/g,""); if (!s) return 0; const normalized=s.includes(",") ? s.replace(/\./g,"").replace(",",".") : s; const n=Number(normalized); return Number.isFinite(n) ? Math.round(n*100)/100 : NaN; };
 export function parseItau(text: string): { movements: BankMovement[]; rejected: string[] } {
   const movements: BankMovement[]=[]; const rejected:string[]=[];
@@ -10,11 +10,12 @@ export function parseItau(text: string): { movements: BankMovement[]; rejected: 
     if (!m) { rejected.push(line); continue; }
     const date=`20${m[3]}-${m[2]}-${m[1]}`;
     if (Number.isNaN(Date.parse(date+"T00:00:00Z")) || new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date) { rejected.push(line); continue; }
+    const timeMatch=cells[1].match(/\b([01]\\d|2[0-3]):([0-5]\\d)\b/); const time=timeMatch?timeMatch[0]:null;
     const description=cells[1].replace(/\[image\]\([^)]*\)/gi,"").replace(/\[[^\]]+\]\([^)]*\)/g,"").trim();
     const debit=money(cells[2]||""); const credit=money(cells[3]||"");
     if (!Number.isFinite(debit)||!Number.isFinite(credit)||debit<0||credit<0) { rejected.push(line); continue; }
     const kind= /^COMPRA\b/i.test(description) ? "purchase" : /^REDIVA\b/i.test(description) ? "vat" : /TRASPASO|TRANSFERENCIA/i.test(description) ? "transfer" : "other";
-    movements.push({id:String(movements.length),date,description,kind,debit,credit,vat:0});
+    movements.push({id:String(movements.length),date,time,description,kind,debit,credit,vat:0});
   }
   // Never guess a VAT association when several purchases share a merchant.
   for (const vat of movements.filter(x=>x.kind==="vat")) {
