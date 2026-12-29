@@ -619,3 +619,26 @@ export const movementStatusEvent = pgTable(
     ),
   ],
 );
+
+export const recurringExpense = pgTable("recurring_expense", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  categoryId: text("category_id").notNull().references(() => expenseCategory.id),
+  name: text("name").notNull(),
+  dueDay: numeric("due_day", { precision: 2, scale: 0 }).notNull(),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index("recurring_expense_user_idx").on(table.userId)]);
+
+export const recurringPayment = pgTable("recurring_payment", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  recurringId: text("recurring_id").notNull().references(() => recurringExpense.id, { onDelete: "cascade" }),
+  expenseId: text("expense_id").notNull().references(() => expense.id, { onDelete: "cascade" }),
+  dueMonth: text("due_month").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("recurring_payment_month_unique").on(table.recurringId, table.dueMonth),
+  uniqueIndex("recurring_payment_expense_unique").on(table.expenseId),
+  index("recurring_payment_user_idx").on(table.userId),
+]);
