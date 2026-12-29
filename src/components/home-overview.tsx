@@ -8,13 +8,13 @@ export function HomeOverview({
   month,
   expenses,
   pendingCount,
-  recurring,
+  recurring = [],
 }: {
   greeting: string;
   month: string;
   expenses: CurrencyTotal[];
   pendingCount: number;
-  recurring: RecurringRow[];
+  recurring?: RecurringRow[];
 }) {
   const movementHref = `/privado/historial?month=${month}&type=expense&type=adjustment&spending=true`;
 
