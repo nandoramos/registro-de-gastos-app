@@ -35,7 +35,8 @@ export function reconcile(movements:BankMovement[],expenses:Candidate[]) {
       const gross=Math.abs(e.gross-m.debit)<0.011;
       const net=Math.abs(e.amount-(m.debit-m.vat))<0.011;
       const amount=Math.abs(e.amount-m.debit)<0.011;
-      return {expense:e,score:(gross||net||amount?100:0)+(gap<=7?20:gap<=14?5:0)+(net&&m.vat>0?5:0),gap};
+      const discountedNet=m.vat===0&&e.amount<m.debit&&e.amount>=m.debit*0.97&&gap<=7;
+      return {expense:e,score:(gross||net||amount?100:discountedNet?90:0)+(gap<=7?20:gap<=14?5:0)+(net&&m.vat>0?5:0),gap};
     }).filter(x=>x.score>=100).sort((a,b)=>b.score-a.score||a.gap-b.gap);
     const top=ranked[0], second=ranked[1];
     const status=!top?"missing":second&&second.score===top.score?"review":"matched";
