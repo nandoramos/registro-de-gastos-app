@@ -18,7 +18,7 @@ export async function POST(request:Request){
  if(!Number.isFinite(chosenVat)||chosenVat<0||chosenVat>=row.debit)return NextResponse.json({error:"INVALID_DISCOUNT"},{status:422});
  const merchant=(description:string)=>description.toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ ]/g,"").replace(/^(COMPRA|REDIVA) */,"").trim();
  const purchaseMerchant=merchant(row.description).split(" ").slice(0,2).join(" ");
- const possibleRefund=parsed.movements.some(m=>m.kind==="vat"&&m.date===row.date&&merchant(m.description).startsWith(purchaseMerchant)&&Math.abs(m.credit-chosenVat)<0.011);
+ const possibleRefund=parsed.movements.some(m=>m.kind==="vat"&&Math.abs(Date.parse(m.date)-Date.parse(row.date))<=3*86400000&&merchant(m.description).startsWith(purchaseMerchant)&&Math.abs(m.credit-chosenVat)<0.011);
  if(Math.abs(chosenVat-row.vat)>0.011&&!possibleRefund)return NextResponse.json({error:"DISCOUNT_NOT_IN_STATEMENT"},{status:422});
  const title=typeof body.title==="string"?body.title:row.description.replace(/^COMPRA\s+/i,"");
  const note=typeof body.note==="string"?body.note:"registro por lote";
