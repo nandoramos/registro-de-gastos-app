@@ -1,6 +1,6 @@
 export const initialCategories = [
   ["food", "Alimentación"],
-  ["housing", "Vivienda"],
+  ["housing", "Alquiler casita de campo"],
   ["transport", "Transporte"],
   ["health", "Salud"],
   ["education", "Educación"],
