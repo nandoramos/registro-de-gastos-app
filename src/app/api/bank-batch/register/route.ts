@@ -32,7 +32,9 @@ export async function POST(request:Request){
  try {
  const result=await db.transaction(async tx=>{
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${fingerprint}))`);
-  // A fingerprint only blocks re-import while its expense is active.\n  // Soft-deleted expenses retain their source event for audit purposes.\n  const [existing]=await tx.select({id:expense.id}).from(sourceEvent).innerJoin(expense,and(eq(expense.sourceEventId,sourceEvent.id),eq(expense.userId,access.userId),isNull(expense.voidedAt))).where(and(eq(sourceEvent.userId,access.userId),sql`${sourceEvent.originalPayload}->>'batchFingerprint' = ${fingerprint}`)).limit(1);
+  // A fingerprint only blocks re-import while its expense is active.
+  // Soft-deleted expenses retain their source event for audit purposes.
+  const [existing]=await tx.select({id:expense.id}).from(sourceEvent).innerJoin(expense,and(eq(expense.sourceEventId,sourceEvent.id),eq(expense.userId,access.userId),isNull(expense.voidedAt))).where(and(eq(sourceEvent.userId,access.userId),sql`${sourceEvent.originalPayload}->>'batchFingerprint' = ${fingerprint}`)).limit(1);
   if(existing)return {error:"ALREADY_REGISTERED"};
   const [account]=await tx.select({id:financialAccount.id}).from(financialAccount).where(and(eq(financialAccount.id,body.accountId),eq(financialAccount.userId,access.userId),eq(financialAccount.currency,"UYU"),isNull(financialAccount.archivedAt)));
   const [category]=await tx.select({id:expenseCategory.id}).from(expenseCategory).where(and(eq(expenseCategory.id,body.categoryId),eq(expenseCategory.userId,access.userId),isNull(expenseCategory.archivedAt)));
