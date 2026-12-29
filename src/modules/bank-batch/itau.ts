@@ -1,5 +1,5 @@
 export type BankMovement = { id: string; date: string; description: string; kind: "purchase" | "vat" | "transfer" | "other"; debit: number; credit: number; vat: number };
-const money = (raw: string) => { const s=raw.trim().replace(/\s/g,""); if (!s) return 0; const n=Number(s.replace(/\./g,"").replace(",",".")); return Number.isFinite(n) ? Math.round(n*100)/100 : NaN; };
+const money = (raw: string) => { const s=raw.trim().replace(/\s/g,""); if (!s) return 0; const normalized=s.includes(",") ? s.replace(/\./g,"").replace(",",".") : s; const n=Number(normalized); return Number.isFinite(n) ? Math.round(n*100)/100 : NaN; };
 export function parseItau(text: string): { movements: BankMovement[]; rejected: string[] } {
   const movements: BankMovement[]=[]; const rejected:string[]=[];
   for (const line of text.split(/\r?\n/)) {
