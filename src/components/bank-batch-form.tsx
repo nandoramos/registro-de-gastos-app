@@ -25,6 +25,7 @@ export function BankBatchForm({accounts}:{accounts:Account[]}) {
    setDone(prev=>[...prev,row.movement.id]);setSelected(prev=>prev.filter(id=>id!==row.movement.id));return true;
   }catch(e){setError(e instanceof Error?e.message:"Error");return false;}finally{setPending(false);}
  }
+ async function registerSelected(){if(!analysis)return;const rows=analysis.results.filter(r=>selected.includes(r.movement.id)&&r.status==="missing"&&!done.includes(r.movement.id));if(!rows.length)return;if(rows.some(r=>!categoryIds[r.movement.id])){setError("Elegí una categoría para cada gasto seleccionado.");return;}if(!confirm(`¿Registrar ${rows.length} gastos seleccionados?`))return;for(const row of rows){if(!await create(row,true))break;}}
  return <div className="mt-8 space-y-6">
   <label className="block text-sm font-semibold">Cuenta de origen<select className="mt-2 w-full rounded-lg border p-3" value={accountId} onChange={e=>setAccountId(e.target.value)}><option value="">Seleccionar cuenta</option>{accounts.filter(a=>a.currency==="UYU").map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
   <label className="block text-sm font-semibold">Movimientos de Itaú<textarea className="mt-2 min-h-52 w-full rounded-lg border p-3 font-mono text-sm" value={text} onChange={e=>setText(e.target.value)} placeholder="Pegá acá la tabla copiada de Itaú"/></label>
