@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, lte } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
 
@@ -65,9 +65,10 @@ export async function associateRecurring<T extends PgQueryResultHKT>(db: DB<T>, 
   const existing = await db.select().from(schema.recurringPayment).where(and(eq(schema.recurringPayment.userId, userId), eq(schema.recurringPayment.expenseId, expenseId)));
   if (existing.length) return true;
   const items = await db.select().from(schema.recurringExpense).where(and(eq(schema.recurringExpense.userId, userId), eq(schema.recurringExpense.categoryId, expense.categoryId), eq(schema.recurringExpense.active, true)));
-  const candidate = selectedId ? items.find(x => x.id === selectedId) : items.length === 1 ? items[0] : undefined;
+  const candidate = selectedId ? items.find(x => x.id === selectedId) : items.length === 1 && !["amanita", "natura"].includes((await db.select({ systemKey: schema.expenseCategory.systemKey }).from(schema.expenseCategory).where(eq(schema.expenseCategory.id, expense.categoryId)))[0]?.systemKey ?? "") ? items[0] : undefined;
   if (!candidate) return false;
   const current = todayMontevideo().slice(0, 7);
+  if (current < "2027-01") return false;
   const payments = await db.select().from(schema.recurringPayment).where(and(eq(schema.recurringPayment.userId, userId), eq(schema.recurringPayment.recurringId, candidate.id)));
   for (let month = "2027-01"; month <= current; month = nextMonth(month)) {
     if (payments.some(p => p.dueMonth === month)) continue;
