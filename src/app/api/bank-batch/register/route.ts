@@ -28,7 +28,7 @@ export async function POST(request:Request){
   const [category]=await tx.select({id:expenseCategory.id}).from(expenseCategory).where(and(eq(expenseCategory.id,body.categoryId),eq(expenseCategory.userId,access.userId),isNull(expenseCategory.archivedAt)));
   if(!account||!category)return {error:"INVALID_REFERENCES"};
   // Do not silently create a likely duplicate; ask for manual resolution.
-  const [similar]=await tx.select({id:expense.id}).from(expense).where(and(eq(expense.userId,access.userId),eq(expense.accountId,body.accountId),isNull(expense.voidedAt),sql`abs(${expense.amount}::numeric - ${net}::numeric) < 0.01 or abs(${expense.amountBeforeDiscount}::numeric - ${row.debit}::numeric) < 0.01`)).limit(1);
+  const [similar]=await tx.select({id:expense.id}).from(expense).where(and(eq(expense.userId,access.userId),eq(expense.accountId,body.accountId),isNull(expense.voidedAt),sql`(${expense.operationDate} between (${row.date}::date - interval '14 days') and (${row.date}::date + interval '14 days')) and (abs(${expense.amount}::numeric - ${net}::numeric) < 0.01 or abs(${expense.amountBeforeDiscount}::numeric - ${row.debit}::numeric) < 0.01)`)).limit(1);
   if(similar)return {error:"POSSIBLE_DUPLICATE"};
   const eventId=randomUUID(),id=randomUUID();
   await tx.insert(sourceEvent).values({id:eventId,userId:access.userId,sourceType:"manual",originalPayload:{...adapted.value.original,batchFingerprint:fingerprint,bank:"itau"}});
