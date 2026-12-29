@@ -28,6 +28,7 @@ describe("Itaú lote",()=>{
   ]);
   expect(result.map(r=>r.status)).toEqual(["matched","matched","missing","missing"]);
  });
+ it("preserves the purchase time without borrowing refund time",()=>{const p=parseItau("| 29-12-26 | COMPRA SUPERMERCADO 14:35 | 674.74 | |\\n| 29-12-26 | REDIVA 19210SUPERMERCADO 19:10 | | 3.26 |");expect(p.movements[0].time).toBe("14:35");expect(p.movements[0].vat).toBe(0);});
  it("does not guess repeated merchant VAT refunds",()=>{
   const p=parseItau(["28-12-26\tCOMPRA ANCAP\t408.00\t","28-12-26\tCOMPRA ANCAP\t254.00\t","28-12-26\tREDIVA 19210ANCAP\t\t4.16"].join("\n"));
   expect(p.movements.filter(x=>x.kind==="purchase").every(x=>x.vat===0)).toBe(true);
