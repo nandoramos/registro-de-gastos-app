@@ -4,7 +4,7 @@ export function parseItau(text: string): { movements: BankMovement[]; rejected: 
   const movements: BankMovement[]=[]; const rejected:string[]=[];
   for (const line of text.split(/\r?\n/)) {
     if (!/\b\d{2}-\d{2}-\d{2}\b/.test(line)) continue;
-    const cells=line.includes("|") ? line.split("|").map(s=>s.trim()).filter((_,i,a)=>i!==0&&i!==a.length-1) : line.split(/\t/).map(s=>s.trim());
+    const cells=line.includes("|") ? line.split("|").map(s=>s.trim()).filter(Boolean) : line.split(/\t/).map(s=>s.trim());
     if (cells.length<4) { rejected.push(line); continue; }
     const m=cells[0].match(/^(\d{2})-(\d{2})-(\d{2})$/);
     if (!m) { rejected.push(line); continue; }
@@ -19,7 +19,7 @@ export function parseItau(text: string): { movements: BankMovement[]; rejected: 
   // Never guess a VAT association when several purchases share a merchant.
   for (const vat of movements.filter(x=>x.kind==="vat")) {
     const merchant=vat.description.replace(/^REDIVA\s*\d*/i,"").trim().toUpperCase();
-    const candidates=movements.filter(x=>x.kind==="purchase"&&x.date===vat.date&&x.description.toUpperCase().includes(merchant)&&x.vat===0);
+    const candidates=movements.filter(x=>x.kind==="purchase"&&x.date===vat.date&&x.description.toUpperCase().replace(/^COMPRA\\s+/,"").startsWith(merchant)&&x.vat===0);
     if(candidates.length===1) candidates[0].vat=vat.credit;
   }
   return {movements,rejected};
