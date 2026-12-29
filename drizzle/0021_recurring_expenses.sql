@@ -20,8 +20,3 @@ CREATE TABLE IF NOT EXISTS "recurring_payment" (
 CREATE UNIQUE INDEX IF NOT EXISTS "recurring_payment_month_unique" ON "recurring_payment" ("recurring_id","due_month");
 CREATE UNIQUE INDEX IF NOT EXISTS "recurring_payment_expense_unique" ON "recurring_payment" ("expense_id");
 CREATE INDEX IF NOT EXISTS "recurring_payment_user_idx" ON "recurring_payment" ("user_id");
-)
-);
-CREATE UNIQUE INDEX IF NOT EXISTS "recurring_payment_month_unique" ON "recurring_payment" ("recurring_id","due_month");
-CREATE UNIQUE INDEX IF NOT EXISTS "recurring_payment_expense_unique" ON "recurring_payment" ("expense_id");
-CREATE INDEX IF NOT EXISTS "recurring_payment_user_idx" ON "recurring_payment" ("user_id");
