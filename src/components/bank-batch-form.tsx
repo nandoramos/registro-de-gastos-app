@@ -21,7 +21,7 @@ export function BankBatchForm({accounts}:{accounts:Account[]}) {
   setPending(true);setError("");
   try {
    const gross=row.movement.debit,vat=row.movement.vat;
-   const r=await fetch("/api/expenses",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({operationDate:row.movement.date,operationTime:null,title:row.movement.description.replace(/^COMPRA\s+/,"").slice(0,120),note:"Registrado desde conciliación Itaú",categoryId,accountId,amount:(gross-vat).toFixed(2),amountBeforeDiscount:gross.toFixed(2),discount:(-vat).toFixed(2),currency:"UYU"})});
+   const r=await fetch("/api/bank-batch/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,accountId,movementId:row.movement.id,categoryId})});
    const d=await r.json();if(!r.ok)throw Error(d.error??"No se pudo registrar");
    setDone(prev=>[...prev,row.movement.id]);
   }catch(e){setError(e instanceof Error?e.message:"Error");}finally{setPending(false);}
