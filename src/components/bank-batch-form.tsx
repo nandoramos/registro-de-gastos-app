@@ -6,24 +6,23 @@ type Analysis={results:Result[];movements:{kind:string}[];rejected:string[]};
 export function BankBatchForm({accounts}:{accounts:Account[]}) {
  const [accountId,setAccountId]=useState(accounts.find(a=>a.name.toLowerCase().includes("itau")&&a.currency==="UYU")?.id??"");
  const [text,setText]=useState("");const [analysis,setAnalysis]=useState<Analysis|null>(null);const [pending,setPending]=useState(false);const [error,setError]=useState("");
- const [done,setDone]=useState<string[]>([]);
+ const [done,setDone]=useState<string[]>([]);const [selected,setSelected]=useState<string[]>([]);
  const [categoryIds,setCategoryIds]=useState<Record<string,string>>({});
  const [categories,setCategories]=useState<{id:string;name:string}[]>([]);
  async function analyze(){
-  setPending(true);setError("");setAnalysis(null);setDone([]);
+  setPending(true);setError("");setAnalysis(null);setDone([]);setSelected([]);
   try {const r=await fetch("/api/bank-batch/analyze",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({accountId,text})});const data=await r.json();if(!r.ok)throw Error(data.error??"No se pudo analizar");setAnalysis(data);
    const c=await fetch("/api/categories");if(c.ok){const d=await c.json();setCategories(Array.isArray(d)?d:Array.isArray(d.categories)?d.categories:[]);}
   }catch(e){setError(e instanceof Error?e.message:"Error de análisis");}finally{setPending(false);}
  }
- async function create(row:Result){
+ async function create(row:Result, skipConfirm=false){
   const categoryId=categoryIds[row.movement.id];if(!categoryId){setError("Seleccioná una categoría para registrar.");return;}
-  if(!confirm(`¿Registrar ${row.movement.description} por $${(row.movement.debit-row.movement.vat).toFixed(2)}? Revisá que no exista previamente.`))return;
+  if(!skipConfirm&&!confirm(`¿Registrar ${row.movement.description} por $${(row.movement.debit-row.movement.vat).toFixed(2)}? Revisá que no exista previamente.`))return;
   setPending(true);setError("");
   try {
-   const gross=row.movement.debit,vat=row.movement.vat;
    const r=await fetch("/api/bank-batch/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text,accountId,movementId:row.movement.id,categoryId})});
    const d=await r.json();if(!r.ok)throw Error(d.error??"No se pudo registrar");
-   setDone(prev=>[...prev,row.movement.id]);
+   setDone(prev=>[...prev,row.movement.id]);setSelected(prev=>prev.filter(id=>id!==row.movement.id));
   }catch(e){setError(e instanceof Error?e.message:"Error");}finally{setPending(false);}
  }
  return <div className="mt-8 space-y-6">
@@ -33,8 +32,9 @@ export function BankBatchForm({accounts}:{accounts:Account[]}) {
   {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
   {analysis&&<section className="space-y-4"><h2 className="text-xl font-semibold">Resultado de conciliación</h2><p>{analysis.results.filter(r=>r.status==="matched").length} coincidencias · {analysis.results.filter(r=>r.status==="missing").length} posibles faltantes · {analysis.results.filter(r=>r.status==="review").length} para revisar · {analysis.movements.filter(m=>m.kind==="vat").length} devoluciones IVA</p>
    {analysis.rejected.length>0&&<details className="rounded-lg border border-amber-300 p-3"><summary>{analysis.rejected.length} líneas no reconocidas</summary><pre className="whitespace-pre-wrap text-xs">{analysis.rejected.join("\n")}</pre></details>}
+   {analysis.results.some(r=>r.status==="missing"&&!done.includes(r.movement.id))&&<div className="flex flex-wrap items-center gap-3"><button className="rounded-lg border px-3 py-2" onClick={()=>setSelected(analysis.results.filter(r=>r.status==="missing"&&!done.includes(r.movement.id)).map(r=>r.movement.id))}>Seleccionar faltantes</button><button className="rounded-lg border px-3 py-2" onClick={()=>setSelected([])}>Limpiar selección</button><span className="text-sm text-stone-600">Para registrar, confirmá cada movimiento individualmente.</span></div>}
    {analysis.results.map(row=><article key={row.movement.id} className="rounded-xl border bg-white p-4"><div className="flex flex-wrap justify-between gap-2"><strong>{row.movement.description}</strong><span>{row.movement.date}</span></div><p className="mt-2">Bruto: $ {row.movement.debit.toFixed(2)} · IVA: $ {row.movement.vat.toFixed(2)} · Neto: $ {(row.movement.debit-row.movement.vat).toFixed(2)}</p>
-    {row.status==="matched"?<p className="mt-2 text-emerald-700">Coincide con: {row.candidate?.title} · $ {row.candidate?.amount.toFixed(2)} ({row.candidate?.date})</p>:row.status==="review"?<p className="mt-2 text-amber-700">Revisar: {row.alternatives.map(a=>a.title+" ($"+a.amount+")").join(", ")}</p>:done.includes(row.movement.id)?<p className="mt-2 text-emerald-700">Registrado correctamente</p>:<div className="mt-3 flex flex-wrap items-center gap-3"><span className="text-amber-700">Posible faltante</span><select className="rounded-lg border p-2" value={categoryIds[row.movement.id]??""} onChange={e=>setCategoryIds(prev=>({...prev,[row.movement.id]:e.target.value}))}><option value="">Categoría…</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><button disabled={pending} onClick={()=>create(row)} className="rounded-lg border border-emerald-700 px-3 py-2 text-emerald-800 disabled:opacity-50">Registrar este gasto</button></div>}
+    {row.status==="matched"?<p className="mt-2 text-emerald-700">Coincide con: {row.candidate?.title} · $ {row.candidate?.amount.toFixed(2)} ({row.candidate?.date})</p>:row.status==="review"?<p className="mt-2 text-amber-700">Revisar: {row.alternatives.map(a=>a.title+" ($"+a.amount+")").join(", ")}</p>:done.includes(row.movement.id)?<p className="mt-2 text-emerald-700">Registrado correctamente</p>:<div className="mt-3 flex flex-wrap items-center gap-3"><label className="flex items-center gap-2"><input type="checkbox" checked={selected.includes(row.movement.id)} onChange={e=>setSelected(prev=>e.target.checked?[...prev,row.movement.id]:prev.filter(id=>id!==row.movement.id))}/><span className="text-amber-700">Posible faltante</span></label><select className="rounded-lg border p-2" value={categoryIds[row.movement.id]??""} onChange={e=>setCategoryIds(prev=>({...prev,[row.movement.id]:e.target.value}))}><option value="">Categoría…</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><button disabled={pending} onClick={()=>create(row)} className="rounded-lg border border-emerald-700 px-3 py-2 text-emerald-800 disabled:opacity-50">Registrar este gasto</button></div>}
    </article>)}
   </section>}
  </div>;
