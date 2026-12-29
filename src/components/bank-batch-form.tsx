@@ -33,7 +33,7 @@ export function BankBatchForm({accounts}:{accounts:Account[]}) {
   }catch(e){setError(e instanceof Error?e.message:"Error al registrar");}finally{setPending(false);}
  }
  const refunds=analysis?.movements.filter(m=>m.kind==="vat"&&m.credit>0)??[];
- const vatOptions=draft?Array.from(new Set([0,draft.row.movement.vat,...refunds.filter(m=>m.date===draft.row.movement.date).map(m=>m.credit)])).sort((a,b)=>a-b):[];
+ const vatOptions=draft?Array.from(new Set([0,draft.row.movement.vat,...refunds.filter(m=>m.date===draft.row.movement.date&&m.description.toUpperCase().replace(/^REDIVA\\s*\\d*/,"").trim().startsWith(draft.row.movement.description.toUpperCase().replace(/^COMPRA\\s+/,"").trim().split(/\\s+/).slice(0,2).join(" "))).map(m=>m.credit)])).sort((a,b)=>a-b):[];
  return <div className="mt-8 space-y-6">
   <label className="block text-sm font-semibold">Cuenta de origen<select className="mt-2 w-full rounded-lg border p-3" value={accountId} onChange={e=>setAccountId(e.target.value)}><option value="">Seleccionar cuenta</option>{accounts.filter(a=>a.currency==="UYU").map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
   <label className="block text-sm font-semibold">Movimientos de Itaú<textarea className="mt-2 min-h-52 w-full rounded-lg border p-3 font-mono text-sm" value={text} onChange={e=>setText(e.target.value)} placeholder="Pegá acá la tabla copiada de Itaú"/></label>
