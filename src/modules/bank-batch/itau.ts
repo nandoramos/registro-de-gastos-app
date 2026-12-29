@@ -10,7 +10,7 @@ export function parseItau(text: string): { movements: BankMovement[]; rejected: 
     if (!m) { rejected.push(line); continue; }
     const date=`20${m[3]}-${m[2]}-${m[1]}`;
     if (Number.isNaN(Date.parse(date+"T00:00:00Z")) || new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date) { rejected.push(line); continue; }
-    const timeMatch=cells[1].match(/\b([01]\\d|2[0-3]):([0-5]\\d)\b/); const time=timeMatch?timeMatch[0]:null;
+    const timeMatch=cells[1].match(/\b([01]\d|2[0-3]):([0-5]\d)\b/); const time=timeMatch?timeMatch[0]:null;
     const description=cells[1].replace(/\[image\]\([^)]*\)/gi,"").replace(/\[[^\]]+\]\([^)]*\)/g,"").trim();
     const debit=money(cells[2]||""); const credit=money(cells[3]||"");
     if (!Number.isFinite(debit)||!Number.isFinite(credit)||debit<0||credit<0) { rejected.push(line); continue; }
