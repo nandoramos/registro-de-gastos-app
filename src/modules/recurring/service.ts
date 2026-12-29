@@ -65,7 +65,7 @@ export async function associateRecurring<T extends PgQueryResultHKT>(db: DB<T>, 
   const [expense] = await db.select().from(schema.expense).where(and(eq(schema.expense.id, expenseId), eq(schema.expense.userId, userId), isNull(schema.expense.voidedAt)));
   if (!expense) return false;
   const existing = await db.select().from(schema.recurringPayment).where(and(eq(schema.recurringPayment.userId, userId), eq(schema.recurringPayment.expenseId, expenseId)));
-  if (existing.length) return true;
+  if (existing.length) return !selectedId || existing[0].recurringId === selectedId;
   const items = await db.select().from(schema.recurringExpense).where(and(eq(schema.recurringExpense.userId, userId), eq(schema.recurringExpense.categoryId, expense.categoryId), eq(schema.recurringExpense.active, true)));
   const candidate = selectedId ? items.find(x => x.id === selectedId) : items.length === 1 && !["amanita", "natura"].includes((await db.select({ systemKey: schema.expenseCategory.systemKey }).from(schema.expenseCategory).where(eq(schema.expenseCategory.id, expense.categoryId)))[0]?.systemKey ?? "") ? items[0] : undefined;
   if (!candidate) return false;
