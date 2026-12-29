@@ -1,3 +1,4 @@
+import { associateRecurring } from "@/modules/recurring/service";
 import type { PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { GetAccess } from "@/modules/auth/http";
 import { adaptManualExpense } from "./domain";
@@ -39,7 +40,8 @@ export async function expensesCollectionResponse<T extends PgQueryResultHKT>(
         { status: 405, headers },
       );
     }
-    const adapted = adaptManualExpense(await readJsonBody(request));
+    const raw = await readJsonBody(request);
+    const adapted = adaptManualExpense(raw);
     if (!adapted.ok) {
       return Response.json({ error: adapted.error }, { status: 422, headers });
     }
@@ -52,6 +54,8 @@ export async function expensesCollectionResponse<T extends PgQueryResultHKT>(
     if (!result.ok) {
       return Response.json({ error: result.error }, { status: 422, headers });
     }
+    const recurringId = raw && typeof raw === "object" && "recurringId" in raw && typeof raw.recurringId === "string" ? raw.recurringId : undefined;
+    await associateRecurring(db, access.userId, result.expense.id, recurringId);
     return Response.json(result.expense, { status: 201, headers });
   } catch {
     return Response.json(
