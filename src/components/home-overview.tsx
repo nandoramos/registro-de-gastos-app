@@ -48,7 +48,7 @@ export function HomeOverview({
         </section>
 
         <section className="mt-8 rounded-xl border border-stone-300/10 bg-stone-900/40 p-5" aria-labelledby="recurring-heading">
-          <h2 id="recurring-heading" className="text-lg font-semibold text-stone-100">Vencimientos</h2>
+          <div className="flex items-center justify-between gap-3"><h2 id="recurring-heading" className="text-lg font-semibold text-stone-100">Vencimientos</h2><Link href="/privado/recurrentes" className="text-sm text-emerald-300 underline">Configurar</Link></div>
           <p className="mt-1 text-sm text-stone-400">{recurring.filter(r => r.dueMonth === month && r.status === "paid").length} de {recurring.filter(r => r.dueMonth === month).length} pagos del mes</p>
           <ul className="mt-4 divide-y divide-stone-700/50">{recurring.map(row => <li key={`${row.id}-${row.dueMonth}`} className="flex flex-wrap items-center justify-between gap-2 py-3"><div><p className="text-sm font-medium text-stone-100">{row.name}</p><p className="text-xs text-stone-400">Vence {row.dueDate.split("-").reverse().join("/")} {row.dueMonth !== month ? "(atrasado)" : ""}</p></div><span className={`rounded-md px-2 py-1 text-xs font-semibold ${row.status === "paid" ? "bg-emerald-900 text-emerald-200" : row.status === "overdue" ? "bg-red-900 text-red-200" : row.status === "soon" ? "bg-amber-900 text-amber-200" : "bg-stone-700 text-stone-200"}`}>{row.status === "paid" ? "Pagado" : row.status === "overdue" ? "Vencido" : row.status === "soon" ? "Vence pronto" : "Pendiente"}</span></li>)}</ul>
         </section>
