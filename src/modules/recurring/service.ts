@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
+import { ensureInitialCategories } from "@/modules/categories/service";
 
 type DB<T extends PgQueryResultHKT> = PgDatabase<T, typeof schema>;
 export const recurringDefaults = [
@@ -29,6 +30,7 @@ export function todayMontevideo(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Montevideo", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 export async function ensureRecurring<T extends PgQueryResultHKT>(db: DB<T>, userId: string) {
+  await ensureInitialCategories(db, userId);
   const categories = await db.select().from(schema.expenseCategory).where(eq(schema.expenseCategory.userId, userId));
   const existing = await db.select().from(schema.recurringExpense).where(eq(schema.recurringExpense.userId, userId));
   for (const [name, key, day] of recurringDefaults) {
