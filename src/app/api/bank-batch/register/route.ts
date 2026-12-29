@@ -32,7 +32,7 @@ export async function POST(request:Request){
   if(similar)return {error:"POSSIBLE_DUPLICATE"};
   const eventId=randomUUID(),id=randomUUID();
   await tx.insert(sourceEvent).values({id:eventId,userId:access.userId,sourceType:"manual",originalPayload:{...adapted.value.original,batchFingerprint:fingerprint,bank:"itau"}});
-  await tx.insert(expense).values({id,userId:access.userId,sourceEventId:eventId,accountId:body.accountId,categoryId:body.categoryId,...adapted.value.expense});
+  await tx.insert(expense).values({id,userId:access.userId,sourceEventId:eventId,...adapted.value.expense});
   return {id};
  });
  if("error" in result)return NextResponse.json(result,{status:409});
