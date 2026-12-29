@@ -12,6 +12,7 @@ const primary = [
   { label: "Estadísticas", href: "/privado/estadisticas" },
   { label: "Las extras", href: "/privado/extras" },
   { label: "Registrar gasto", href: "/privado/gastos/nuevo" },
+  { label: "Registrar lote", href: "/privado/registrar-lote" },
   { label: "Registrar ingreso", href: "/privado/ingresos/nuevo" },
   { label: "Registrar transferencia / retiro", href: "/privado/transferencias/nueva" },
   { label: "Ajuste manual", href: "/privado/ajustes/nuevo" },
