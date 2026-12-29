@@ -1,3 +1,4 @@
+import { recurringOverview } from "@/modules/recurring/service";
 import { requireAuthorizedPage } from "@/modules/auth/page";
 import { getAuthRuntime } from "@/modules/auth/server";
 import { countPendingEntries } from "@/modules/pending-entries/service";
@@ -10,14 +11,16 @@ export default async function PrivateHome() {
   const now = new Date();
   const month = montevideoMonth(now);
   const db = getAuthRuntime().db;
-  const [summary, pendingCount] = await Promise.all([
+  const [summary, pendingCount, recurring] = await Promise.all([
     monthlySummary(db, access.userId, month),
     countPendingEntries(db, access.userId),
+    recurringOverview(db, access.userId),
   ]);
   return <HomeOverview
     greeting={greetingForHour(montevideoHour(now))}
     month={month}
     expenses={completeHomeExpenseTotals(summary.totals)}
     pendingCount={pendingCount}
+    recurring={recurring}
   />;
 }

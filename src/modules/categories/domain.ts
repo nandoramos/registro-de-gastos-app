@@ -1,6 +1,6 @@
 export const initialCategories = [
   ["food", "Alimentación"],
-  ["housing", "Vivienda"],
+  ["housing", "Alquiler casita de campo"],
   ["transport", "Transporte"],
   ["health", "Salud"],
   ["education", "Educación"],
@@ -15,6 +15,8 @@ export const initialCategories = [
   ["nutrients", "Nutrientes"],
   ["amanita", "Amanita"],
   ["ute", "UTE"],
+  ["santander_usd", "Tarjeta Santander Dólares"],
+  ["santander_uyu", "Tarjeta Santander Pesos"],
   ["antel_internet", "ANTEL - Internet"],
   ["antel_mobile", "ANTEL - celular"],
   ["ose_country_house", "OSE Casa de campo"],

@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/db/schema";
+import { associateRecurring } from "@/modules/recurring/service";
 import type { ExpenseDetail, ExpenseInput } from "./domain";
 import { resolveExpenseAmounts, type ExpenseAmountsError } from "./amounts";
 
@@ -311,6 +312,16 @@ export async function updateExpense<T extends PgQueryResultHKT>(
   if (!changed) return { ok: false, error: "NOT_FOUND" };
   if (changed === "voided") return { ok: false, error: "MOVEMENT_VOIDED" };
 
+  const [priorLink] = await db.select().from(schema.recurringPayment).where(and(eq(schema.recurringPayment.expenseId, expenseId), eq(schema.recurringPayment.userId, userId)));
+  if (changed !== "unchanged" && priorLink) {
+    const [category] = await db.select({ categoryId: schema.recurringExpense.categoryId }).from(schema.recurringExpense).where(eq(schema.recurringExpense.id, priorLink.recurringId));
+    if (category?.categoryId !== input.categoryId) {
+      await db.delete(schema.recurringPayment).where(and(eq(schema.recurringPayment.expenseId, expenseId), eq(schema.recurringPayment.userId, userId)));
+      await associateRecurring(db, userId, expenseId);
+    }
+  } else if (changed !== "unchanged") {
+    await associateRecurring(db, userId, expenseId);
+  }
   const expense = await getExpenseDetail(db, userId, expenseId);
   if (!expense) throw new Error("Updated expense is unavailable");
   return { ok: true, expense };

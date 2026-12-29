@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import type { AccountView } from "@/modules/accounts/domain";
 import type { CategoryView } from "@/modules/categories/domain";
 import {
@@ -42,6 +42,9 @@ export function ExpenseForm({
     categories,
   );
   const [pending, setPending] = useState(false);
+  const [recurringId, setRecurringId] = useState("");
+  const [recurringOptions, setRecurringOptions] = useState<{id:string;name:string;categoryId:string}[]>([]);
+  useEffect(() => { fetch("/api/recurring").then(r => r.ok ? r.json() : []).then(rows => setRecurringOptions(rows)).catch(() => {}); }, []);
   const [error, setError] = useState<string>();
   const [created, setCreated] = useState<CreatedExpense>();
   const [rejectedCategoryId, setRejectedCategoryId] = useState<string>();
@@ -62,7 +65,7 @@ export function ExpenseForm({
       const response = await fetch("/api/expenses", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(input),
+        body: JSON.stringify({ ...input, ...(recurringId ? { recurringId } : {}) }),
       });
       const body = (await response.json()) as CreatedExpense & {
         error?: string;
@@ -74,6 +77,7 @@ export function ExpenseForm({
       fields.amount.set("");
       resetDiscount();
       resetCategory();
+      setRecurringId("");
       const defaults = currentExpenseDateTime();
       fields.operationDate.set(defaults.operationDate);
       fields.operationTime.set(defaults.operationTime);
@@ -108,6 +112,7 @@ export function ExpenseForm({
           categoriesReady={categoriesReady}
           onCategoryChange={() => { setRejectedCategoryId(undefined); setError(undefined); }}
         />
+        {recurringOptions.filter(r => r.categoryId === fields.categoryId.value).length > 1 && <label className="sm:col-span-2 text-sm font-medium">Gasto recurrente (opcional)<select className="mt-2 w-full rounded-lg border p-3" value={recurringId} onChange={e => setRecurringId(e.target.value)}><option value="">Otro gasto de esta categoría</option>{recurringOptions.filter(r => r.categoryId === fields.categoryId.value).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
         <div className="sm:col-span-2">
           {wouldBeNegative && (
             <p className="mb-4 text-sm text-amber-900" role="status">
