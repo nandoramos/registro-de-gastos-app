@@ -21,6 +21,10 @@ export async function ensureInitialCategories<T extends PgQueryResultHKT>(
   userId: string,
 ): Promise<void> {
   await db
+    .update(schema.expenseCategory)
+    .set({ name: "Alquiler casita de campo", updatedAt: new Date() })
+    .where(and(eq(schema.expenseCategory.userId, userId), eq(schema.expenseCategory.systemKey, "housing"), eq(schema.expenseCategory.name, "Vivienda")));
+  await db
     .insert(schema.expenseCategory)
     .values(
       initialCategories.map(([systemKey, name]) => ({
