@@ -32,7 +32,7 @@ const existing = [
 function Menu({ name, close }: { name: string; close?: () => void }) {
   const pathname = usePathname();
   return <nav aria-label={name} className="private-nav">
-    <Link href="" onClick={close} className="private-brand"><AppLogo variant="dark" /></Link>
+    <Link href="" onClick={close} className="private-brand"><AppLogo /></Link>
     <p className="private-nav-heading">Tu espacio</p>
     <ul className="private-nav-list">
       {primary.map((item) => <li key={item.label}>{item.href ? <Link loadingTitle={item.label} className="private-nav-link" href={item.href} onClick={close} aria-current={pathname === item.href ? "page" : undefined}>{item.label}</Link> : <span className="private-nav-unavailable">{item.label}<span>Próximamente</span></span>}</li>)}
