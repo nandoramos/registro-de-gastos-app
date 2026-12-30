@@ -23,8 +23,6 @@ const primary = [
 const existing = [
   { label: "Pendientes", href: "/pendientes" },
   { label: "Resumen mensual", href: "/resumen" },
-  { label: "Ingresar texto de email", href: "/emails/nuevo" },
-  { label: "Probar interpretación", href: "/probar-interpretacion" },
   { label: "Descartadas", href: "/descartadas" },
   { label: "Anulados", href: "/anulados" },
 ];
