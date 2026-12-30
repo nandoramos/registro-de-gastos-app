@@ -1,5 +1,12 @@
-import { redirect } from "next/navigation";
-// This page is bypassed by the homepage rewrite; keep a safe fallback.
+import PrivateHome from "./privado/page";
+import PrivateLayout from "./privado/layout";
+
+export const dynamic = "force-dynamic";
+
 export default function Home() {
-  redirect("/login");
+  return (
+    <PrivateLayout>
+      <PrivateHome />
+    </PrivateLayout>
+  );
 }
