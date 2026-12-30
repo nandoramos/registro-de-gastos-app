@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-const sections = ["extras", "historial", "estadisticas", "gastos", "registrar-lote", "ingresos", "transferencias", "ajustes", "cuentas", "categorias", "configuraciones", "pendientes", "resumen", "emails", "probar-interpretacion", "descartadas", "anulados"];
+const sections = ["extras", "historial", "estadisticas", "gastos", "registrar-lote", "ingresos", "transferencias", "ajustes", "cuentas", "categorias", "configuraciones", "pendientes", "resumen", "descartadas", "anulados"];
 const config: NextConfig = {
   turbopack: { root: process.cwd() },
   async redirects() {
