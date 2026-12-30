@@ -1,53 +1,35 @@
-import { SignInButton } from "@/components/auth-buttons";
+import Image from "next/image";
 import { AppLogo } from "@/components/app-logo";
-export default async function Login({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  const { error } = await searchParams;
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-between px-6 py-8 sm:px-12 sm:py-12">
-      <header className="flex items-center gap-3">
-        <AppLogo width={264} />
-      </header>
-      <section className="mx-auto w-full max-w-md py-16">
-        <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
-          Tu espacio personal
-        </p>
-        <h1 className="text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
-          Entender tus gastos.
-          <br />
-          <span className="text-stone-500">Con más calma.</span>
-        </h1>
-        <p className="mt-6 text-base leading-7 text-stone-600">
-          Un lugar privado para llevar tu registro y ver adónde va tu dinero.
-        </p>
-        <div className="mt-9 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-2 font-semibold">Ingresá a tu registro</h2>
-          <p className="mb-6 text-sm leading-6 text-stone-600">
-            Usá la cuenta de Google autorizada para este espacio.
-          </p>
-          {error && (
-            <p
-              role="alert"
-              className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950"
-            >
-              {error === "unavailable"
-                ? "El servicio no está disponible temporalmente. Intentá nuevamente en unos minutos."
-                : "No se pudo autorizar el acceso. Intentá con la cuenta habilitada."}
-            </p>
-          )}
-          <SignInButton />
-          <p className="mt-4 text-xs leading-5 text-stone-500">
-            Google se usa únicamente para identificarte. No accedemos a Gmail ni
-            a tus correos.
-          </p>
-        </div>
-      </section>
-      <footer className="text-xs text-stone-500">
-        Biyuya · Acceso privado
-      </footer>
-    </main>
-  );
+import { SignInButton } from "@/components/auth-buttons";
+import "./login.css";
+export default async function Login({searchParams}:{searchParams:Promise<{error?:string}>}) {
+ const {error}=await searchParams;
+ return <main className="login-split">
+  <section className="login-art" aria-label="Biyuya, que la plata no se te escape">
+   <div className="login-art-top">TU PLATA, EN BUENAS MANOS</div>
+   <div className="login-illustration" aria-hidden="true">
+    <div className="login-ring"/><div className="login-ring second"/>
+    <span className="login-coin coin-a">$</span><span className="login-coin coin-b">+</span>
+    <span className="login-mini-card"><i/><i/><i/></span>
+    <span className="login-bars"><i/><i/><i/><i/></span>
+    <Image className="login-pig" src="/brand/isotype-light.svg" alt="" width={290} height={290} priority/>
+    <span className="login-star">✳</span>
+   </div>
+   <div className="login-art-copy"><h2>Que la plata no<br/>se te escape<span>.</span></h2><p>Un poco de orden. Mucha más tranquilidad.</p></div>
+  </section>
+  <section className="login-form-panel"><div className="login-form-inner">
+   <header><AppLogo width={220}/></header>
+   <div className="login-welcome">
+    <div className="login-kicker">✳ &nbsp; TU ESPACIO PERSONAL</div>
+    <h1>Tus números,<br/><em>más claros.</em></h1>
+    <p>Un lugar para entender tus gastos y tener todo bajo control.</p>
+    <div className="login-action">
+     {error&&<p role="alert" className="login-error">{error==="unavailable"?"El servicio no está disponible temporalmente. Intentá nuevamente en unos minutos.":"No se pudo autorizar el acceso. Intentá con la cuenta habilitada."}</p>}
+     <SignInButton/>
+     <p className="login-privacy">Acceso seguro con Google. No accedemos a Gmail ni a tus correos.</p>
+    </div>
+   </div>
+   <footer>Tus gastos. Tu espacio. <span>© Biyuya</span></footer>
+  </div></section>
+ </main>;
 }
