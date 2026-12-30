@@ -14,7 +14,7 @@ export function SignInButton() {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/privado",
+        callbackURL: "",
         errorCallbackURL: "/login?error=access",
       });
       if (result.error) {
